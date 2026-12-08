@@ -17,25 +17,42 @@ Google's GA multimodal video generation and conversational editing model (`gemin
 
 ## Request (Python, `google-genai >= 3.2.0` SDK)
 
-### Text-to-video (3s–15s, with aspect ratio & resolution control)
+### Text-to-video (3s–15s, with bounded request timeout & atomic write)
 ```python
 import base64
+import os
+import uuid
+from pathlib import Path
 from google import genai
+from google.genai import types
 
-client = genai.Client()
+client = genai.Client(http_options=types.HttpOptions(timeout=300_000))  # 5-minute HTTP bound in ms
+try:
+    interaction = client.interactions.create(
+        model="gemini-omni-1.2-flash",
+        input=prompt,
+        response_format={
+            "type": "video",
+            "aspect_ratio": "16:9",  # "16:9" (default) | "9:16"
+            "resolution": "720p",    # "360p" | "720p" (default) | "1080p" | "4k"
+            "duration": "10s",       # "3s" to "15s" ("10s" default)
+        },
+    )
+finally:
+    if hasattr(client, "close"):
+        client.close()
 
-interaction = client.interactions.create(
-    model="gemini-omni-1.2-flash",
-    input=prompt,
-    response_format={
-        "type": "video",
-        "aspect_ratio": "16:9",  # "16:9" (default) | "9:16"
-        "resolution": "720p",    # "360p" | "720p" (default) | "1080p" | "4k"
-        "duration": "10s",       # "3s" to "15s" ("10s" default)
-    },
-)
-with open(output_path, "wb") as f:
-    f.write(base64.b64decode(interaction.output_video.data))
+out_path = Path(output_path)
+if out_path.is_symlink() or out_path.exists():
+    raise RuntimeError(f"Refusing symlink or existing destination: {out_path}")
+raw_video = base64.b64decode(interaction.output_video.data)
+tmp_path = out_path.parent / f".{out_path.name}.{uuid.uuid4().hex}.part"
+try:
+    tmp_path.write_bytes(raw_video)
+    os.replace(tmp_path, out_path)
+finally:
+    if tmp_path.exists():
+        tmp_path.unlink(missing_ok=True)
 ```
 
 ### First-frame-to-video (`3s`–`15s`) & first/last frame interpolation (`3s`–`10s`)
@@ -43,10 +60,11 @@ Gemini Omni 1.2 Flash binds uploaded images and videos to their roles using **na
 ```python
 import base64
 import mimetypes
+import os
+import uuid
 from pathlib import Path
 from google import genai
-
-client = genai.Client()
+from google.genai import types
 
 frame_bytes = Path(image_path).read_bytes()
 if frame_bytes.startswith(b"\x89PNG\r\n\x1a\n"):
@@ -60,40 +78,72 @@ else:
 if mime_type not in {"image/png", "image/jpeg", "image/webp"}:
     raise ValueError(f"Unsupported starting-frame MIME {mime_type} for {image_path}")
 
-interaction = client.interactions.create(
-    model="gemini-omni-1.2-flash",
-    input=[
-        {"type": "image", "data": base64.b64encode(frame_bytes).decode("utf-8"), "mime_type": mime_type},
-        {"type": "text", "text": f"Use this image as the starting frame. {prompt}"},
-    ],
-    response_format={"type": "video", "aspect_ratio": "16:9", "resolution": "720p", "duration": "5s"},
-)
-with open(output_path, "wb") as f:
-    f.write(base64.b64decode(interaction.output_video.data))
+client = genai.Client(http_options=types.HttpOptions(timeout=300_000))
+try:
+    interaction = client.interactions.create(
+        model="gemini-omni-1.2-flash",
+        input=[
+            {"type": "image", "data": base64.b64encode(frame_bytes).decode("utf-8"), "mime_type": mime_type},
+            {"type": "text", "text": f"Use this image as the starting frame. {prompt}"},
+        ],
+        response_format={"type": "video", "aspect_ratio": "16:9", "resolution": "720p", "duration": "5s"},
+    )
+finally:
+    if hasattr(client, "close"):
+        client.close()
+
+out_path = Path(output_path)
+if out_path.is_symlink() or out_path.exists():
+    raise RuntimeError(f"Refusing symlink or existing destination: {out_path}")
+tmp_path = out_path.parent / f".{out_path.name}.{uuid.uuid4().hex}.part"
+try:
+    tmp_path.write_bytes(base64.b64decode(interaction.output_video.data))
+    os.replace(tmp_path, out_path)
+finally:
+    if tmp_path.exists():
+        tmp_path.unlink(missing_ok=True)
 ```
 For a seamless looping UI background video (`3s`–`10s`), pass the same image twice and prompt: `"Use the first image as the starting frame and the second image as the final frame."`
 
 ### Stateful editing & multi-turn video extension (`3s`–`10s` per turn, up to `30s` total)
 Chain an edit or a continuation onto a prior generation without re-uploading the video (and optionally include up to 6 reference images):
 ```python
-edited = client.interactions.create(
-    model="gemini-omni-1.2-flash",
-    previous_interaction_id=interaction.id,
-    input="Make the violin invisible. Keep everything else the same.",  # or "Extend this video: the camera pans across the mountains."
-)
+client = genai.Client(http_options=types.HttpOptions(timeout=300_000))
+try:
+    edited = client.interactions.create(
+        model="gemini-omni-1.2-flash",
+        previous_interaction_id=interaction.id,
+        input="Make the violin invisible. Keep everything else the same.",  # or "Extend this video: the camera pans across the mountains."
+    )
+finally:
+    if hasattr(client, "close"):
+        client.close()
 ```
 
-### Extending an uploaded video
+### Extending an uploaded video (bounded upload -> ACTIVE poll -> generation)
+Uploaded source videos enter `PROCESSING` on the Files API; share one `deadline` across upload, `ACTIVE` polling, and `interactions.create`:
 ```python
-video_file = client.files.upload(file="my_video.mp4")  # up to 15s
+deadline = time.monotonic() + 600.0
+video_file = call_bounded(lambda c: c.files.upload(file="my_video.mp4"), deadline)  # source up to 15s
+while getattr(video_file.state, "name", video_file.state) != "ACTIVE":
+    if getattr(video_file.state, "name", video_file.state) == "FAILED":
+        raise RuntimeError(f"Uploaded video processing failed: {video_file.name}")
+    rem_s = deadline - time.monotonic()
+    if rem_s <= 0:
+        raise TimeoutError(f"Timed out waiting for uploaded video {video_file.name}")
+    time.sleep(min(3.0, rem_s))
+    video_file = call_bounded(lambda c: c.files.get(name=video_file.name), deadline)
 
-extended = client.interactions.create(
-    model="gemini-omni-1.2-flash",
-    input=[
-        {"type": "video", "uri": video_file.uri},
-        {"type": "text", "text": "Extend this video: the scene continues as dusk falls."},
-    ],
-    response_format={"type": "video", "duration": "10s"},
+extended = call_bounded(
+    lambda c: c.interactions.create(
+        model="gemini-omni-1.2-flash",
+        input=[
+            {"type": "video", "uri": video_file.uri, "mime_type": "video/mp4"},
+            {"type": "text", "text": "Extend this video: the scene continues as dusk falls."},
+        ],
+        response_format={"type": "video", "duration": "10s"},
+    ),
+    deadline,
 )
 ```
 
@@ -101,7 +151,6 @@ extended = client.interactions.create(
 Every SDK call (`interactions.create`, each `files.get` poll, and the final `files.download`) plus inter-poll sleeps and atomic staging commit must share **one monotonic `deadline`**, shrinking `types.HttpOptions(timeout=timeout_ms)` to the remaining budget on every call and cleaning up `.part` staging files on timeout or error:
 ```python
 from concurrent.futures import ThreadPoolExecutor, TimeoutError as FuturesTimeoutError
-import math
 import os
 import re
 import time
@@ -115,22 +164,23 @@ def call_bounded(fn, deadline: float):
     remaining_s = deadline - time.monotonic()
     if remaining_s <= 0:
         raise TimeoutError("End-to-end deadline exceeded before SDK call.")
-    timeout_ms = max(1, math.ceil(remaining_s * 1000))
+    timeout_ms = max(1, int(remaining_s * 1000))
     scoped = genai.Client(http_options=types.HttpOptions(timeout=timeout_ms))
     close_fn = getattr(scoped, "close", None)
     pool = ThreadPoolExecutor(max_workers=1)
     fut = pool.submit(fn, scoped)
     try:
-        res = fut.result(timeout=timeout_ms / 1000.0)
+        res = fut.result(timeout=remaining_s)
     except FuturesTimeoutError as exc:
         fut.cancel()
-        if callable(close_fn):
-            close_fn()
         raise TimeoutError(f"SDK call exceeded remaining {remaining_s:.2f}s deadline.") from exc
     finally:
+        if callable(close_fn):
+            try:
+                close_fn()
+            except Exception:
+                pass
         pool.shutdown(wait=False, cancel_futures=True)
-    if callable(close_fn):
-        close_fn()
     if time.monotonic() > deadline:
         raise TimeoutError("SDK call finished after end-to-end deadline expired.")
     return res

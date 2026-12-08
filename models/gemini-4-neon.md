@@ -67,22 +67,23 @@ def call_bounded(fn, deadline: float):
     remaining_s = deadline - time.monotonic()
     if remaining_s <= 0:
         raise TimeoutError("End-to-end deadline exceeded before SDK call.")
-    timeout_ms = max(1, math.ceil(remaining_s * 1000))
+    timeout_ms = max(1, int(remaining_s * 1000))
     scoped = genai.Client(http_options=types.HttpOptions(timeout=timeout_ms))
     close_fn = getattr(scoped, "close", None)
     pool = ThreadPoolExecutor(max_workers=1)
     fut = pool.submit(fn, scoped)
     try:
-        res = fut.result(timeout=timeout_ms / 1000.0)
+        res = fut.result(timeout=remaining_s)
     except FuturesTimeoutError as exc:
         fut.cancel()
-        if callable(close_fn):
-            close_fn()
         raise TimeoutError(f"SDK call exceeded remaining {remaining_s:.2f}s deadline.") from exc
     finally:
+        if callable(close_fn):
+            try:
+                close_fn()
+            except Exception:
+                pass
         pool.shutdown(wait=False, cancel_futures=True)
-    if callable(close_fn):
-        close_fn()
     if time.monotonic() > deadline:
         raise TimeoutError("SDK call finished after end-to-end deadline expired.")
     return res

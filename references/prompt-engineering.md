@@ -239,12 +239,20 @@ def parse_verified_file_name(uri: str) -> str:
         raise ValueError(f"Invalid Files API resource path in URI: {uri}")
     return match.group(1)
 
-def remaining_timeout_ms(deadline: float, *, clock: Callable[[], float] = time.monotonic) -> int:
-    """Return positive millisecond budget left until deadline, or raise TimeoutError immediately."""
+def remaining_timeout_ms(deadline: float, *, clock: Callable[[], float] = time.monotonic) -> tuple[int, float]:
+    """Return (floor_timeout_ms, exact_remaining_s) left before deadline, or raise TimeoutError immediately."""
     remaining_s = deadline - clock()
     if remaining_s <= 0:
         raise TimeoutError("End-to-end deadline exceeded before SDK call.")
-    return max(1, math.ceil(remaining_s * 1000))
+    return max(1, int(remaining_s * 1000)), remaining_s
+
+def _safe_close(client: Any) -> None:
+    close_fn = getattr(client, "close", None)
+    if callable(close_fn):
+        try:
+            close_fn()
+        except Exception:
+            pass
 
 def call_with_remaining_budget(
     fn: Callable[[Any], Any],
@@ -254,14 +262,12 @@ def call_with_remaining_budget(
     clock: Callable[[], float] = time.monotonic,
     enforce_wall_timeout: bool | None = None,
 ) -> Any:
-    """Execute one SDK call with HttpOptions(timeout=remaining_ms) AND hard wall-clock preemption."""
-    timeout_ms = remaining_timeout_ms(deadline, clock=clock)
-    remaining_s = timeout_ms / 1000.0
+    """Execute one SDK call with HttpOptions(timeout=remaining_ms), wall-clock preemption, and guaranteed close()."""
+    timeout_ms, remaining_s = remaining_timeout_ms(deadline, clock=clock)
     if enforce_wall_timeout is None:
         enforce_wall_timeout = clock is time.monotonic
 
     scoped_client = client_factory(timeout_ms)
-    close_fn = getattr(scoped_client, "close", None)
     if enforce_wall_timeout:
         pool = ThreadPoolExecutor(max_workers=1)
         future = pool.submit(fn, scoped_client)
@@ -269,19 +275,15 @@ def call_with_remaining_budget(
             result = future.result(timeout=remaining_s)
         except FuturesTimeoutError as exc:
             future.cancel()
-            if callable(close_fn):
-                close_fn()
             raise TimeoutError(f"SDK call exceeded remaining {remaining_s:.3f}s budget.") from exc
         finally:
+            _safe_close(scoped_client)
             pool.shutdown(wait=False, cancel_futures=True)
-        if callable(close_fn):
-            close_fn()
     else:
         try:
             result = fn(scoped_client)
         finally:
-            if callable(close_fn):
-                close_fn()
+            _safe_close(scoped_client)
 
     if clock() > deadline:
         raise TimeoutError("SDK call finished after end-to-end deadline expired.")

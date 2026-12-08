@@ -129,11 +129,20 @@ def parse_verified_file_name(uri: str) -> str:
     return match.group(1)
 
 
-def remaining_timeout_ms(deadline: float, *, clock: Callable[[], float] = time.monotonic) -> int:
+def remaining_timeout_ms(deadline: float, *, clock: Callable[[], float] = time.monotonic) -> tuple[int, float]:
     remaining_s = deadline - clock()
     if remaining_s <= 0:
         raise TimeoutError("End-to-end deadline exceeded before SDK call.")
-    return max(1, math.ceil(remaining_s * 1000))
+    return max(1, int(remaining_s * 1000)), remaining_s
+
+
+def _safe_close(client: Any) -> None:
+    close_fn = getattr(client, "close", None)
+    if callable(close_fn):
+        try:
+            close_fn()
+        except Exception:
+            pass
 
 
 def call_with_remaining_budget(
@@ -144,13 +153,11 @@ def call_with_remaining_budget(
     clock: Callable[[], float] = time.monotonic,
     enforce_wall_timeout: bool | None = None,
 ) -> Any:
-    timeout_ms = remaining_timeout_ms(deadline, clock=clock)
-    remaining_s = timeout_ms / 1000.0
+    timeout_ms, remaining_s = remaining_timeout_ms(deadline, clock=clock)
     if enforce_wall_timeout is None:
         enforce_wall_timeout = clock is time.monotonic
 
     scoped_client = client_factory(timeout_ms)
-    close_fn = getattr(scoped_client, "close", None)
     if enforce_wall_timeout:
         pool = ThreadPoolExecutor(max_workers=1)
         future = pool.submit(fn, scoped_client)
@@ -158,19 +165,15 @@ def call_with_remaining_budget(
             result = future.result(timeout=remaining_s)
         except FuturesTimeoutError as exc:
             future.cancel()
-            if callable(close_fn):
-                close_fn()
             raise TimeoutError(f"SDK call exceeded remaining {remaining_s:.3f}s budget.") from exc
         finally:
+            _safe_close(scoped_client)
             pool.shutdown(wait=False, cancel_futures=True)
-        if callable(close_fn):
-            close_fn()
     else:
         try:
             result = fn(scoped_client)
         finally:
-            if callable(close_fn):
-                close_fn()
+            _safe_close(scoped_client)
 
     if clock() > deadline:
         raise TimeoutError("SDK call finished after end-to-end deadline expired.")
@@ -588,6 +591,25 @@ class OfflineValidationTest(unittest.TestCase):
                     sleep_fn=clock.sleep,
                 )
             self.assertFalse(out_svg.exists())
+
+    def test_wall_timeout_closes_client_on_non_timeout_sdk_error(self) -> None:
+        closed_count = 0
+
+        def failing_factory(_timeout_ms: int) -> Any:
+            def _close() -> None:
+                nonlocal closed_count
+                closed_count += 1
+
+            return SimpleNamespace(close=_close)
+
+        with self.assertRaises(RuntimeError):
+            call_with_remaining_budget(
+                lambda _c: (_ for _ in ()).throw(RuntimeError("Simulated 503 APIError")),
+                deadline=time.monotonic() + 5.0,
+                client_factory=failing_factory,
+                enforce_wall_timeout=True,
+            )
+        self.assertEqual(closed_count, 1, "Client must close cleanly even on non-timeout SDK errors")
 
 
 if __name__ == "__main__":
