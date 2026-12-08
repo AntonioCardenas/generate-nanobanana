@@ -1,7 +1,7 @@
 {
   "name": "generate",
-  "version": "1.3.0",
-  "description": "Nano Banana skill: generate 1K-4K images, panoramic banners, 3s-15s videos, 2D-to-3D renders, and code visuals with Google Gemini Nano Banana, Nano Banana Pro & Gemini 4, behind a cost-approval gate.",
+  "version": "1.4.0",
+  "description": "Nano Banana 3 skill: generate 1K-8K images, RGBA alpha cutouts, 3-6 decomposed layers, upscales, editable layered SVGs, hard-mask edits, 3s-15s videos, and Gemini 4 code visuals behind a cost-approval gate.",
   "author": {
     "name": "Antonio Cardenas",
     "url": "https://github.com/AntonioCardenas"
@@ -13,6 +13,8 @@
     "nanobanana",
     "nanobanana-skill",
     "nano-banana",
+    "nano-banana-3",
+    "gemini-nano-banana-3",
     "nano-banana-pro",
     "pro-nano-banana",
     "nano-banana-image",
@@ -21,6 +23,7 @@
     "gemini-4",
     "gemini-omni",
     "image-generation",
-    "video-generation"
+    "video-generation",
+    "svg-generation"
   ]
 }

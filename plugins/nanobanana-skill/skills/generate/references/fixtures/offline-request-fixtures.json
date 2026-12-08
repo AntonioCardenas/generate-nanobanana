@@ -1,6 +1,6 @@
 {
-  "schema_version": 1,
-  "description": "Offline $0 request-shape and MIME validation fixtures for Gemini Interactions API routes",
+  "schema_version": 2,
+  "description": "Offline $0 request-shape and MIME validation fixtures for Gemini Interactions API routes (including Nano Banana 3 8K, alpha transparency, upscale, svg_layering, and hard masks)",
   "valid_requests": [
     {
       "id": "lite_draft_with_jpeg_ref",
@@ -12,6 +12,72 @@
         ],
         "generation_config": {"thinking_level": "minimal"},
         "response_format": {"type": "image", "image_size": "1K", "aspect_ratio": "16:9"}
+      }
+    },
+    {
+      "id": "nanobanana_3_8k_panoramic",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {"type": "image", "data": "iVBORw0KGgoAAAANSUhEUg==", "mime_type": "image/png"},
+          {"type": "text", "text": "Architectural dusk panorama of an alpine timber pavilion reflected in still slate water, crisp 8K detail."}
+        ],
+        "generation_config": {"thinking_level": "high"},
+        "response_format": {"type": "image", "image_size": "8K", "aspect_ratio": "8:1", "mime_type": "image/png"}
+      }
+    },
+    {
+      "id": "nanobanana_3_alpha_transparent_cutout",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": "A brushed-brass mechanical compass icon with crisp silhouette edges, zero white outline, zero outer glow, and zero drop shadow.",
+        "generation_config": {"thinking_level": "medium"},
+        "response_format": {"type": "image", "background": "transparent", "mime_type": "image/png", "aspect_ratio": "1:1", "image_size": "2K"}
+      }
+    },
+    {
+      "id": "nanobanana_3_direct_upscale_4k",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {"type": "image", "data": "iVBORw0KGgoAAAANSUhEUg==", "mime_type": "image/png"}
+        ],
+        "generation_config": {"image_config": {"task": "upscale"}},
+        "response_format": {"type": "image", "image_size": "4K", "mime_type": "image/png"}
+      }
+    },
+    {
+      "id": "nanobanana_3_svg_layering",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": "Minimalist Swiss architectural poster with geometric brass compass silhouette and clean 'ATELIER 2026' title.",
+        "response_modalities": ["text", "image"],
+        "generation_config": {"image_config": {"task": "svg_layering"}, "thinking_level": "medium"},
+        "response_format": {"type": "image", "aspect_ratio": "3:4", "image_size": "2K"}
+      }
+    },
+    {
+      "id": "nanobanana_3_hard_mask_edit",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {
+            "type": "image",
+            "data": "iVBORw0KGgoAAAANSUhEUg==",
+            "mime_type": "image/png",
+            "annotations": [{"type": "image_metadata", "reference_type": "base_image"}]
+          },
+          {
+            "type": "image",
+            "data": "iVBORw0KGgoAAAANSUhEUg==",
+            "mime_type": "image/png",
+            "annotations": [{"type": "image_metadata", "reference_type": "mask"}]
+          },
+          {"type": "text", "text": "Replace the mug inside the masked region with matte terracotta stoneware matching the workshop window light."}
+        ],
+        "response_modalities": ["text", "image"],
+        "generation_config": {"thinking_level": "medium"},
+        "response_format": {"type": "image", "mime_type": "image/png", "image_size": "2K"}
       }
     },
     {
@@ -73,10 +139,87 @@
       "id": "reject_top_level_reference_images_arg",
       "expected_error": "reference_images",
       "payload": {
-        "model": "gemini-nano-banana-2.1",
+        "model": "gemini-nano-banana-3",
         "input": "Studio mug shot",
         "reference_images": ["generations/refs/brand/logo.png"],
         "response_format": {"type": "image", "image_size": "2K", "aspect_ratio": "16:9"}
+      }
+    },
+    {
+      "id": "reject_nb3_transparent_with_jpeg",
+      "expected_error": "background='transparent' requires PNG",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": "Isolated brass icon",
+        "response_format": {"type": "image", "background": "transparent", "mime_type": "image/jpeg", "image_size": "2K"}
+      }
+    },
+    {
+      "id": "reject_nb3_upscale_with_text_prompt",
+      "expected_error": "no text prompt",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {"type": "image", "data": "iVBORw0KGgoAAAANSUhEUg==", "mime_type": "image/png"},
+          {"type": "text", "text": "Make this sharper"}
+        ],
+        "generation_config": {"image_config": {"task": "upscale"}},
+        "response_format": {"type": "image", "image_size": "4K"}
+      }
+    },
+    {
+      "id": "reject_nb3_upscale_with_aspect_ratio",
+      "expected_error": "omit aspect_ratio",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {"type": "image", "data": "iVBORw0KGgoAAAANSUhEUg==", "mime_type": "image/png"}
+        ],
+        "generation_config": {"image_config": {"task": "upscale"}},
+        "response_format": {"type": "image", "image_size": "4K", "aspect_ratio": "16:9"}
+      }
+    },
+    {
+      "id": "reject_nb3_svg_layering_multi_turn",
+      "expected_error": "single-turn only",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "previous_interaction_id": "v1_prev_123",
+        "input": "Change the poster title",
+        "generation_config": {"image_config": {"task": "svg_layering"}},
+        "response_format": {"type": "image", "image_size": "2K", "aspect_ratio": "3:4"}
+      }
+    },
+    {
+      "id": "reject_nb3_jpeg_hard_mask",
+      "expected_error": "lossless 'image/png'",
+      "payload": {
+        "model": "gemini-nano-banana-3",
+        "input": [
+          {
+            "type": "image",
+            "data": "iVBORw0KGgoAAAANSUhEUg==",
+            "mime_type": "image/png",
+            "annotations": [{"type": "image_metadata", "reference_type": "base_image"}]
+          },
+          {
+            "type": "image",
+            "data": "/9j/4AAQSkZJRg==",
+            "mime_type": "image/jpeg",
+            "annotations": [{"type": "image_metadata", "reference_type": "mask"}]
+          },
+          {"type": "text", "text": "Replace masked area"}
+        ],
+        "response_format": {"type": "image", "image_size": "2K"}
+      }
+    },
+    {
+      "id": "reject_nb21_8k_resolution",
+      "expected_error": "{'1K','2K','4K'}",
+      "payload": {
+        "model": "gemini-nano-banana-2.1",
+        "input": "8K render on 2.1",
+        "response_format": {"type": "image", "image_size": "8K", "aspect_ratio": "16:9"}
       }
     },
     {
@@ -128,7 +271,7 @@
       "id": "reject_unsupported_svg_mime_in_image_part",
       "expected_error": "mime_type",
       "payload": {
-        "model": "gemini-nano-banana-2.1",
+        "model": "gemini-nano-banana-3",
         "input": [
           {"type": "image", "data": "PHN2Zz48L3N2Zz4=", "mime_type": "image/svg+xml"},
           {"type": "text", "text": "Use this logo"}

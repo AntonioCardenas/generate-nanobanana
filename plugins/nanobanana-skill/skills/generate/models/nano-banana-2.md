@@ -1,6 +1,6 @@
 # Nano Banana 2.1
 
-Google's primary high-efficiency workhorse image model — the GA successor to Nano Banana 2 (`gemini-3.1-flash-image`, deprecated 2026-10-06). Halves per-image output token cost compared to `gemini-3.1-flash-image` while upgrading visual realism across 1K/2K/4K, typography and infographic layout accuracy, multi-turn character consistency, wide/panoramic aspect ratios (`1:4`, `4:1`, `1:8`, `8:1`), and Google Web + Image Search grounding. Default for standard finals and iterative multi-turn edits.
+Google's compatible `1K`–`4K` high-efficiency image model (GA October 6, 2026; remains active with no announced shutdown date alongside the newer December 2026 default `gemini-nano-banana-3` in `models/nano-banana-3.md`). Halves per-image output token cost compared to `gemini-3.1-flash-image` while supporting `1K`/`2K`/`4K`, typography and infographic layout accuracy, multi-turn character consistency, wide/panoramic aspect ratios (`1:4`, `4:1`, `1:8`, `8:1`), and Google Web + Image Search grounding. Route new projects, `8K` renders, alpha transparency, layer decomposition, segmentation, upsampling, layered SVGs, and hard masks to `models/nano-banana-3.md`; use this recipe when a caller or existing sidecar explicitly pins `gemini-nano-banana-2.1`.
 
 | Field | Value |
 |---|---|

@@ -1,6 +1,6 @@
 # Studio Prompt Architecture, Route Capabilities & Offline Validation
 
-Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, and Gemini Omni 1.2 Flash are multimodal reasoning models—not legacy diffusion keyword matchers. They interpret **intent, optical physics, lighting geometry, surface materiality, and spatial hierarchy**, rewarding coherent creative direction over comma-separated tag lists.
+Nano Banana 3, Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, and Gemini Omni 1.2 Flash are multimodal reasoning models—not legacy diffusion keyword matchers. They interpret **intent, optical physics, lighting geometry, surface materiality, and spatial hierarchy**, rewarding coherent creative direction over comma-separated tag lists.
 
 ---
 
@@ -29,7 +29,7 @@ When a user's prompt omits critical visual decisions (whether for direct paid ge
 | 6 | **Lighting Geometry** | Key/rim direction, color temp, shadow edge | `"Soft north window light from left"`, `"Warm 3200K tungsten rim + emerald tube fill"` |
 | 7 | **Surface Purpose** | Final placement context | `"16:9 marketing hero"`, `"YouTube technical cover"`, `"Dashboard empty-state icon"` |
 | 8 | **Quoted Typography** | Exact rendered `"TEXT"` + font style | `Render "SIGNAL ZERO" at top in bold condensed brushed-chrome sans-serif` |
-| 9 | **Size & Aspect Ratio** | Model-supported pixel tier & ratio | `"1K"` (Lite), `"2K"` / `"4K"` (2.1 / Pro); `"16:9"`, `"3:4"`, `"1:1"`, `"21:9"`, `"4:1"` |
+| 9 | **Size & Aspect Ratio** | Model-supported pixel tier & ratio | `"1K"` (Lite), `"1K"`–`"8K"` (NB3), `"1K"`–`"4K"` (2.1 / Pro); `"16:9"`, `"3:4"`, `"1:1"`, `"21:9"`, `"8:1"` |
 
 > **Discovery Rule:** Infer everything already answered by `DESIGN.md`, `style.md`, or workspace context. Never ask all 9 questions at once—ask **at most 2–3 high-leverage questions** in one concise turn, or state your chosen defaults in a single line when the brief implies them.
 
@@ -57,7 +57,7 @@ PROMPT:
 ─────────────────────────────────────────────────────────────
 
 WHY THESE CHOICES:
-- Model & Route: [e.g., gemini-nano-banana-2.1 at 2K (16:9) (~$0.05) — supports 2K material sharpness and up to 14 input image parts]
+- Model & Route: [e.g., gemini-nano-banana-3 at 2K (16:9) (~$0.0504) — supports 1K-8K sharpness, RGBA alpha/layers, and up to 14 input image parts]
 - Framing & Safe Zone: [e.g., Focal subject in right 60% with calm #0c1624 shadow in lower-left 40% for >= 4.5:1 UI headline contrast]
 - Materiality & Light: [e.g., Grazing warm dawn sidelight across porous basalt and brushed brass to avoid flat synthetic shading]
 ```
@@ -76,13 +76,14 @@ In zero-cost prompt mode (`$0.00` API spend), invite the user to refine any dime
 | Model ID | Output Modality (`response_format.type`) | Supported `image_size` / `resolution` | Supported `aspect_ratio` | Max Image Parts in `input` | Valid `thinking_level` |
 |---|---|---|---|---|---|
 | `gemini-3.1-flash-lite-image` | `"image"` | `"1K"` only | Standard (`1:1`, `16:9`, `9:16`, `4:3`, `3:4`, `3:2`, `2:3`, `4:5`, `5:4`, `21:9`) | `0–2` recommended for fast drafting | `"minimal"` (default), `"high"` |
+| `gemini-nano-banana-3` | `"image"` (plus `image/svg+xml` in `svg_layering`) | `"1K"` (default), `"2K"`, `"4K"`, **`"8K"`** | Standard + Panoramic (`1:4`, `4:1`, `1:8`, `8:1`; omit on `task="upscale"`) | Up to `14` (`<=4` chars + `<=10` objects; `1–14` image-only on `upscale`) | `"minimal"`, `"medium"` (default), `"high"` |
 | `gemini-nano-banana-2.1` | `"image"` | `"1K"`, `"2K"`, `"4K"` | Standard + Panoramic (`1:4`, `4:1`, `1:8`, `8:1`) | Up to `14` (`<=4` chars + `<=10` objects) | `"minimal"`, `"medium"` (default), `"high"` |
 | `gemini-3-pro-image` | `"image"` | `"1K"`, `"2K"`, `"4K"` (`1K` & `2K` cost same 1,120 tokens) | Standard (`1:1`, `2:3`, `3:2`, `3:4`, `4:3`, `4:5`, `5:4`, `9:16`, `16:9`, `21:9`) — no `1:4`/`8:1` | Up to `14` (`<=5` chars + `<=6` objects + `<=3` style refs) | Model-managed (omit `thinking_level`) |
 | `gemini-omni-1.2-flash` | `"video"` | `"360p"`, `"720p"`, `"1080p"`, `"4k"` (`duration`: `"3s"`–`"15s"`) | `"16:9"`, `"9:16"` | `1` start frame, `2` start+end keyframes (`3s–10s`), or up to `6` R2V/edit/extend image refs | Model-managed (omit `thinking_level`) |
 | `gemini-4-hydrogen` / `gemini-4-neon` | Text / Code (`"text"` or omitted) | Text/code (`SVG`, `HTML`, `Three.js`, `GLSL`, `.md`) | N/A (text/code output) | Multimodal `input` inspection (images, video, PDF) | `"low"`, `"medium"`, `"high"` (default), `"xhigh"` |
 | `gemini-4-argon` / `gemini-4-carbon` | Text / Code (`"text"` or omitted) | Text/code (`SVG`, `HTML`, `Three.js`, `GLSL`, `.md`) | N/A (text/code output) | Multimodal `input` inspection (images, video, PDF) | `"low"`, `"medium"` (default), `"high"` |
 
-### Specialized Workflows Enabled Across Image Routes (`2.1` & `Pro`)
+### Specialized Workflows Enabled Across Image Routes (`3`, `2.1` & `Pro`)
 
 1. **Exact In-Image Typography & One-Turn Visual Localization:**
    - Wrap exact rendered copy in `"double quotes"` and specify lettering craft (`"bold geometric Swiss grotesk"`, `"embossed gold serif"`, `"warm glass neon tubing"`).
@@ -165,22 +166,52 @@ def validate_interaction_request(payload: dict) -> None:
         raise ValueError("'input' must be a non-empty string or list of content parts.")
 
     image_parts = []
-    if isinstance(inp, list):
+    text_parts = []
+    mask_roles = []
+    if isinstance(inp, str):
+        text_parts.append(inp)
+    elif isinstance(inp, list):
         for idx, part in enumerate(inp):
             if not isinstance(part, dict) or "type" not in part:
                 raise ValueError(f"input[{idx}] must be a dict with a 'type' field.")
-            if part["type"] == "image":
+            if part["type"] == "text":
+                text_parts.append(part.get("text", ""))
+            elif part["type"] == "image":
                 if part.get("mime_type") not in SUPPORTED_IMAGE_MIMES:
                     raise ValueError(f"input[{idx}] has unsupported or missing mime_type: {part.get('mime_type')}")
                 if not part.get("data") and not part.get("uri"):
                     raise ValueError(f"input[{idx}] image part requires 'data' (base64) or 'uri'.")
+                for ann in part.get("annotations") or []:
+                    if isinstance(ann, dict) and ann.get("type") == "image_metadata":
+                        ref_type = ann.get("reference_type")
+                        if ref_type not in {"base_image", "mask"}:
+                            raise ValueError(f"Unsupported image_metadata reference_type: {ref_type}")
+                        mask_roles.append((ref_type, part.get("mime_type")))
                 image_parts.append(part)
 
-    rf = payload.get("response_format") or {}
+    rf_raw = payload.get("response_format")
+    if isinstance(rf_raw, list):
+        rf = next((entry for entry in rf_raw if isinstance(entry, dict) and entry.get("type") == "image"), {})
+    else:
+        rf = rf_raw or {}
     gc = payload.get("generation_config") or {}
     for deprecated in ("temperature", "top_p", "top_k", "thinking_budget"):
         if deprecated in gc:
             raise ValueError(f"Unsupported/deprecated generation_config field: '{deprecated}'.")
+
+    if mask_roles and model != "gemini-nano-banana-3":
+        raise ValueError("Hard mask annotations (image_metadata) are supported only on gemini-nano-banana-3.")
+    if mask_roles:
+        roles = [r for r, _ in mask_roles]
+        if sorted(roles) != ["base_image", "mask"]:
+            raise ValueError("Hard mask editing requires both reference_type='base_image' and reference_type='mask'.")
+        for role, mime in mask_roles:
+            if role == "mask" and mime != "image/png":
+                raise ValueError("Hard mask image part (reference_type='mask') must use lossless 'image/png'.")
+
+    if model in {"gemini-3.1-flash-lite-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3", "gemini-3-pro-image"}:
+        if "max_output_tokens" in gc:
+            raise ValueError("Nano Banana image models do not support generation_config.max_output_tokens.")
 
     if model == "gemini-3.1-flash-lite-image":
         if rf.get("type") != "image" or rf.get("image_size", "1K") != "1K":
@@ -191,6 +222,42 @@ def validate_interaction_request(payload: dict) -> None:
             raise ValueError("Keep Nano Banana 2 Lite drafting inputs to 0-2 reference images.")
         if gc.get("thinking_level", "minimal") not in {"minimal", "high"}:
             raise ValueError("Lite supports thinking_level 'minimal' or 'high' only.")
+
+    elif model == "gemini-nano-banana-3":
+        if rf and rf.get("type") != "image":
+            raise ValueError("gemini-nano-banana-3 requires response_format.type='image' when response_format is set.")
+        img_cfg = gc.get("image_config") or {}
+        task = img_cfg.get("task")
+        if task is not None and task not in {"upscale", "svg_layering"}:
+            raise ValueError(f"Unsupported Nano Banana 3 image_config.task: {task}")
+        if rf.get("image_size", "1K") not in {"1K", "2K", "4K", "8K"}:
+            raise ValueError("gemini-nano-banana-3 supports image_size in {'1K','2K','4K','8K'}.")
+        if "aspect_ratio" in rf and rf["aspect_ratio"] not in PANORAMIC_2_1_RATIOS:
+            raise ValueError(f"Unsupported aspect_ratio on Nano Banana 3: {rf.get('aspect_ratio')}")
+        if "background" in rf and rf["background"] not in {"auto", "transparent", "opaque"}:
+            raise ValueError(f"Unsupported response_format.background: {rf.get('background')}")
+        if "mime_type" in rf and rf["mime_type"] not in {"image/png", "image/jpeg"}:
+            raise ValueError(f"Unsupported response_format.mime_type: {rf.get('mime_type')}")
+        if rf.get("background") == "transparent" and rf.get("mime_type") == "image/jpeg":
+            raise ValueError("background='transparent' requires PNG format; combining with mime_type='image/jpeg' is invalid.")
+        if len(image_parts) > 14:
+            raise ValueError("gemini-nano-banana-3 accepts at most 14 image parts in input.")
+        if gc.get("thinking_level", "medium") not in {"minimal", "medium", "high"}:
+            raise ValueError("Nano Banana 3 supports thinking_level in {'minimal','medium','high'}.")
+        if task == "upscale":
+            if rf.get("image_size", "2K") not in {"2K", "4K", "8K"}:
+                raise ValueError("Direct upsampling (task='upscale') supports target image_size in {'2K','4K','8K'}.")
+            if "aspect_ratio" in rf or "aspect_ratio" in img_cfg:
+                raise ValueError("Direct upsampling (task='upscale') preserves input aspect_ratio; omit aspect_ratio.")
+            if payload.get("tools"):
+                raise ValueError("Tools are not supported during direct upsampling (task='upscale').")
+            if text_parts or (not payload.get("previous_interaction_id") and not (1 <= len(image_parts) <= 14)):
+                raise ValueError("Direct upsampling (task='upscale') requires 1-14 image-only inputs with no text prompt (or previous_interaction_id).")
+        elif task == "svg_layering":
+            if payload.get("previous_interaction_id"):
+                raise ValueError("Layered SVG generation (task='svg_layering') is single-turn only; omit previous_interaction_id.")
+            if payload.get("tools"):
+                raise ValueError("Tools are not supported during layered SVG generation (task='svg_layering').")
 
     elif model == "gemini-nano-banana-2.1":
         if rf.get("type") != "image" or rf.get("image_size", "1K") not in {"1K", "2K", "4K"}:

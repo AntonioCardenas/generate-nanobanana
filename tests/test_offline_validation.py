@@ -58,22 +58,52 @@ def validate_interaction_request(payload: dict) -> None:
         raise ValueError("'input' must be a non-empty string or list of content parts.")
 
     image_parts = []
-    if isinstance(inp, list):
+    text_parts = []
+    mask_roles = []
+    if isinstance(inp, str):
+        text_parts.append(inp)
+    elif isinstance(inp, list):
         for idx, part in enumerate(inp):
             if not isinstance(part, dict) or "type" not in part:
                 raise ValueError(f"input[{idx}] must be a dict with a 'type' field.")
-            if part["type"] == "image":
+            if part["type"] == "text":
+                text_parts.append(part.get("text", ""))
+            elif part["type"] == "image":
                 if part.get("mime_type") not in SUPPORTED_IMAGE_MIMES:
                     raise ValueError(f"input[{idx}] has unsupported or missing mime_type: {part.get('mime_type')}")
                 if not part.get("data") and not part.get("uri"):
                     raise ValueError(f"input[{idx}] image part requires 'data' (base64) or 'uri'.")
+                for ann in part.get("annotations") or []:
+                    if isinstance(ann, dict) and ann.get("type") == "image_metadata":
+                        ref_type = ann.get("reference_type")
+                        if ref_type not in {"base_image", "mask"}:
+                            raise ValueError(f"Unsupported image_metadata reference_type: {ref_type}")
+                        mask_roles.append((ref_type, part.get("mime_type")))
                 image_parts.append(part)
 
-    rf = payload.get("response_format") or {}
+    rf_raw = payload.get("response_format")
+    if isinstance(rf_raw, list):
+        rf = next((entry for entry in rf_raw if isinstance(entry, dict) and entry.get("type") == "image"), {})
+    else:
+        rf = rf_raw or {}
     gc = payload.get("generation_config") or {}
     for deprecated in ("temperature", "top_p", "top_k", "thinking_budget"):
         if deprecated in gc:
             raise ValueError(f"Unsupported/deprecated generation_config field: '{deprecated}'.")
+
+    if mask_roles and model != "gemini-nano-banana-3":
+        raise ValueError("Hard mask annotations (image_metadata) are supported only on gemini-nano-banana-3.")
+    if mask_roles:
+        roles = [r for r, _ in mask_roles]
+        if sorted(roles) != ["base_image", "mask"]:
+            raise ValueError("Hard mask editing requires both reference_type='base_image' and reference_type='mask'.")
+        for role, mime in mask_roles:
+            if role == "mask" and mime != "image/png":
+                raise ValueError("Hard mask image part (reference_type='mask') must use lossless 'image/png'.")
+
+    if model in {"gemini-3.1-flash-lite-image", "gemini-nano-banana-2.1", "gemini-nano-banana-3", "gemini-3-pro-image"}:
+        if "max_output_tokens" in gc:
+            raise ValueError("Nano Banana image models do not support generation_config.max_output_tokens.")
 
     if model == "gemini-3.1-flash-lite-image":
         if rf.get("type") != "image" or rf.get("image_size", "1K") != "1K":
@@ -84,6 +114,41 @@ def validate_interaction_request(payload: dict) -> None:
             raise ValueError("Keep Nano Banana 2 Lite drafting inputs to 0-2 reference images.")
         if gc.get("thinking_level", "minimal") not in {"minimal", "high"}:
             raise ValueError("Lite supports thinking_level 'minimal' or 'high' only.")
+    elif model == "gemini-nano-banana-3":
+        if rf and rf.get("type") != "image":
+            raise ValueError("gemini-nano-banana-3 requires response_format.type='image' when response_format is set.")
+        img_cfg = gc.get("image_config") or {}
+        task = img_cfg.get("task")
+        if task is not None and task not in {"upscale", "svg_layering"}:
+            raise ValueError(f"Unsupported Nano Banana 3 image_config.task: {task}")
+        if rf.get("image_size", "1K") not in {"1K", "2K", "4K", "8K"}:
+            raise ValueError("gemini-nano-banana-3 supports image_size in {'1K','2K','4K','8K'}.")
+        if "aspect_ratio" in rf and rf["aspect_ratio"] not in PANORAMIC_2_1_RATIOS:
+            raise ValueError(f"Unsupported aspect_ratio on Nano Banana 3: {rf.get('aspect_ratio')}")
+        if "background" in rf and rf["background"] not in {"auto", "transparent", "opaque"}:
+            raise ValueError(f"Unsupported response_format.background: {rf.get('background')}")
+        if "mime_type" in rf and rf["mime_type"] not in {"image/png", "image/jpeg"}:
+            raise ValueError(f"Unsupported response_format.mime_type: {rf.get('mime_type')}")
+        if rf.get("background") == "transparent" and rf.get("mime_type") == "image/jpeg":
+            raise ValueError("background='transparent' requires PNG format; combining with mime_type='image/jpeg' is invalid.")
+        if len(image_parts) > 14:
+            raise ValueError("gemini-nano-banana-3 accepts at most 14 image parts in input.")
+        if gc.get("thinking_level", "medium") not in {"minimal", "medium", "high"}:
+            raise ValueError("Nano Banana 3 supports thinking_level in {'minimal','medium','high'}.")
+        if task == "upscale":
+            if rf.get("image_size", "2K") not in {"2K", "4K", "8K"}:
+                raise ValueError("Direct upsampling (task='upscale') supports target image_size in {'2K','4K','8K'}.")
+            if "aspect_ratio" in rf or "aspect_ratio" in img_cfg:
+                raise ValueError("Direct upsampling (task='upscale') preserves input aspect_ratio; omit aspect_ratio.")
+            if payload.get("tools"):
+                raise ValueError("Tools are not supported during direct upsampling (task='upscale').")
+            if text_parts or (not payload.get("previous_interaction_id") and not (1 <= len(image_parts) <= 14)):
+                raise ValueError("Direct upsampling (task='upscale') requires 1-14 image-only inputs with no text prompt (or previous_interaction_id).")
+        elif task == "svg_layering":
+            if payload.get("previous_interaction_id"):
+                raise ValueError("Layered SVG generation (task='svg_layering') is single-turn only; omit previous_interaction_id.")
+            if payload.get("tools"):
+                raise ValueError("Tools are not supported during layered SVG generation (task='svg_layering').")
     elif model == "gemini-nano-banana-2.1":
         if rf.get("type") != "image" or rf.get("image_size", "1K") not in {"1K", "2K", "4K"}:
             raise ValueError("gemini-nano-banana-2.1 requires response_format.type='image' and image_size in {'1K','2K','4K'}.")
@@ -610,6 +675,97 @@ class OfflineValidationTest(unittest.TestCase):
                 enforce_wall_timeout=True,
             )
         self.assertEqual(closed_count, 1, "Client must close cleanly even on non-timeout SDK errors")
+
+    def test_nanobanana_3_svg_layering_and_multi_layer_bounded_extraction(self) -> None:
+        import base64
+
+        clock = VirtualClock()
+        deadline = clock() + 300.0
+        svg_bytes = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><g><text>NB3</text></g></svg>'
+        png_bytes = b"\x89PNG\r\n\x1a\npreview-bytes"
+        seen_timeouts: list[int] = []
+
+        def nb3_factory(timeout_ms: int) -> Any:
+            seen_timeouts.append(timeout_ms)
+
+            def _create(**kwargs: Any) -> Any:
+                validate_interaction_request(kwargs)
+                clock.advance(12.5)
+                return SimpleNamespace(
+                    id="v1_nb3_svg_1",
+                    steps=[
+                        SimpleNamespace(
+                            type="model_output",
+                            content=[
+                                SimpleNamespace(
+                                    type="image",
+                                    mime_type="image/svg+xml",
+                                    data=base64.b64encode(svg_bytes).decode("ascii"),
+                                ),
+                                SimpleNamespace(
+                                    type="image",
+                                    mime_type="image/png",
+                                    data=base64.b64encode(png_bytes).decode("ascii"),
+                                ),
+                            ],
+                        )
+                    ],
+                )
+
+            return SimpleNamespace(interactions=SimpleNamespace(create=_create), close=lambda: None)
+
+        req = {
+            "model": "gemini-nano-banana-3",
+            "input": "Minimalist Swiss poster with editable vector lettering",
+            "response_modalities": ["text", "image"],
+            "generation_config": {"image_config": {"task": "svg_layering"}, "thinking_level": "medium"},
+            "response_format": {"type": "image", "aspect_ratio": "3:4", "image_size": "2K"},
+        }
+        interaction = call_with_remaining_budget(
+            lambda c: c.interactions.create(**req),
+            deadline=deadline,
+            client_factory=nb3_factory,
+            clock=clock,
+        )
+        self.assertEqual(seen_timeouts, [300_000])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            saved_files: list[Path] = []
+            for step in interaction.steps:
+                if step.type == "model_output":
+                    for item in step.content:
+                        if item.type == "image" and item.data:
+                            dest = tmp_dir / ("poster.svg" if "svg" in item.mime_type else "poster_preview.png")
+                            saved_files.append(
+                                atomic_write_verified_bytes(
+                                    dest,
+                                    base64.b64decode(item.data),
+                                    deadline=deadline,
+                                    clock=clock,
+                                )
+                            )
+            self.assertEqual([p.name for p in saved_files], ["poster.svg", "poster_preview.png"])
+            self.assertEqual((tmp_dir / "poster.svg").read_bytes(), svg_bytes)
+            self.assertEqual((tmp_dir / "poster_preview.png").read_bytes(), png_bytes)
+
+        # Also verify max_output_tokens is rejected on Nano Banana image models and multi-modality response_format list passes
+        validate_interaction_request(
+            {
+                "model": "gemini-nano-banana-3",
+                "input": "Write a caption and generate an image",
+                "response_format": [{"type": "text"}, {"type": "image", "image_size": "2K", "aspect_ratio": "1:1"}],
+            }
+        )
+        with self.assertRaisesRegex(ValueError, "max_output_tokens"):
+            validate_interaction_request(
+                {
+                    "model": "gemini-nano-banana-3",
+                    "input": "Test",
+                    "generation_config": {"max_output_tokens": 2048},
+                    "response_format": {"type": "image", "image_size": "1K"},
+                }
+            )
 
 
 if __name__ == "__main__":

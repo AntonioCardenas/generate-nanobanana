@@ -1,4 +1,4 @@
-# nanobanana-skill — Nano Banana Image & Video Skill (Nano Banana Pro, 2.1 & Gemini 4) for Claude Code, Cursor & Antigravity
+# nanobanana-skill — Nano Banana 3 Image & Video Skill (Nano Banana 3, Pro, 2.1 & Gemini 4) for Claude Code, Cursor & Antigravity
 
 *Read this in other languages: [English](README.md), [Español](README.es.md).*
 
@@ -8,14 +8,14 @@
 [![Install via skills CLI](https://img.shields.io/badge/install-npx%20skills%20add-brightgreen)](https://github.com/vercel-labs/skills)
 [![Featured in Agentic Awesome Skills](https://img.shields.io/badge/Featured%20in-Agentic%20Awesome%20Skills-8A2BE2)](https://github.com/sickn33/agentic-awesome-skills)
 
-> **Open-source Nano Banana skill (`/generate`) for AI image generation, video generation, and visual reasoning**, powered by Google's **Gemini Interactions API**: **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`), **Nano Banana 2.1** (`gemini-nano-banana-2.1`), **Nano Banana Pro** (`gemini-3-pro-image`), **Gemini Omni 1.2 Flash** (`gemini-omni-1.2-flash`), and **Gemini 4** (`Carbon`, `Argon`, `Neon`, `Hydrogen`). Works natively in **Claude Code**, **Cursor**, **Antigravity**, **Antigravity CLI**, **Codex**, and **OpenCode** — with pre-call cost approval gates, brand reference sets, 2D-to-3D & wireframe translation, and JSON sidecar prompt logs.
+> **Open-source Nano Banana skill (`/generate`) for AI image generation, video generation, and visual reasoning**, powered by Google's **Gemini Interactions API**: **Nano Banana 3** (`gemini-nano-banana-3` — `1K`–`8K`, native RGBA alpha transparency, 3–6 layer decomposition, object segmentation, dense depth/normal perception, direct upsampling, editable layered SVGs, hard-mask editing), **Nano Banana 2 Lite** (`gemini-3.1-flash-lite-image`), **Nano Banana 2.1** (`gemini-nano-banana-2.1`), **Nano Banana Pro** (`gemini-3-pro-image`), **Gemini Omni 1.2 Flash** (`gemini-omni-1.2-flash`), and **Gemini 4** (`Carbon`, `Argon`, `Neon`, `Hydrogen`). Works natively in **Claude Code**, **Cursor**, **Antigravity**, **Antigravity CLI**, **Codex**, and **OpenCode** — with pre-call cost approval gates, brand reference sets, 2D-to-3D & wireframe translation, and JSON sidecar prompt logs.
 >
 > Building full websites or product UIs? Pair this with **[`ui-nanobanana`](https://github.com/AntonioCardenas/ui-nanobanana)** for anti-slop frontend art direction + 2K/4K Hero-First Series Lock.
 
 One command that generates images, videos, storyboards, and code visuals through Google's Gemini media and reasoning models, never surprises you with a bill, and files every output — with the exact prompt that made it — in one folder.
 
-[![Nano Banana Y2K Poster Example](nanobanana_y2k_poster.png)](nanobanana_y2k_poster.png)
-*Example output generated with Nano Banana Pro &amp; Gemini 4 Neon: Y2K cyber-couture campaign aesthetic (`GEMINI 4 // NEON · ARGON · HYDROGEN`).*
+[![Nano Banana 3 Y2K Poster Example](nanobanana_y2k_poster.png)](nanobanana_y2k_poster.png)
+*Example output generated with Nano Banana 3 &amp; Gemini 4: Y2K cyber-couture campaign aesthetic (`GENERATE NANO BANANA 3` · `GEMINI 4 // CARBON · NEON · HYDROGEN` · `8K STUDIO MEDIA · RGBA LAYERS · OMNI 1.2`).*
 
 **Why people reach for this instead of calling the API directly:**
 
@@ -23,8 +23,8 @@ One command that generates images, videos, storyboards, and code visuals through
 - **Real references, 2D-to-3D & wireframe control** — your actual logo, face, style shots, 2D floor plans, or layout sketches get loaded in with verified MIME types, never approximated from text.
 - **In-image typography & visual localization** — exact `"quoted"` text rendering plus one-turn visual translation (`/generate localize`) that preserves layout and lighting.
 - **A prompt log beside every file** — same basename, `.json` sidecar, so "what prompt made this?" always has an answer, months later.
-- **Draft cheap, finish pretty** — routes between Lite, Nano Banana 2.1, Pro, and the Gemini 4 suite (Argon, Neon, Hydrogen) automatically depending on whether you're iterating, finishing, or storyboarding.
-- **Google-only, day-one features** — one API key, one bill, and Nano Banana 2.1's panoramic ratios, Nano Banana Pro's multi-image fusion, Omni 1.2 Flash's 3s–15s 1080p/4K video &amp; synced audio, or Gemini 4 Argon / Neon / Hydrogen's 1M-token storyboard and code-visual reasoning the day they ship, no aggregator in the middle.
+- **Draft cheap, finish pretty** — routes between Lite, Nano Banana 3 (and 2.1 / Pro), and the Gemini 4 suite (Carbon, Argon, Neon, Hydrogen) automatically depending on whether you're iterating, finishing at up to 8K, decomposing layers, or storyboarding.
+- **Google-only, day-one features** — one API key, one bill, and Nano Banana 3's 8K output, native RGBA transparency, 3–6 layer decomposition, object segmentation, dense depth/normal maps, direct upsampling, editable layered SVGs, hard-mask editing, and panoramic ratios, Nano Banana Pro's 5-character + style-slot fusion, Omni 1.2 Flash's 3s–15s 1080p/4K video &amp; synced audio, or Gemini 4 Carbon / Argon / Neon / Hydrogen's 1M-token storyboard and code-visual reasoning the day they ship, no aggregator in the middle.
 - **Works where you already work** — Antigravity, Antigravity CLI, Claude Code, Cursor, and any agent that reads skill files.
 
 ## Table of Contents
@@ -45,15 +45,16 @@ One command that generates images, videos, storyboards, and code visuals through
 | Task | Model | Model ID | Ballpark cost |
 |---|---|---|---|
 | Image (draft) | Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | ~$0.034 / image (1K only) |
-| Image (standard) | Nano Banana 2.1 | `gemini-nano-banana-2.1` | $0.034–0.113 / image (1K–4K) |
-| Image (quality) | Nano Banana Pro | `gemini-3-pro-image` | $0.134–0.24 / image (1K/2K–4K) |
+| Image (standard, 8K, RGBA alpha, layers, upscale, SVG, masks) | Nano Banana 3 | `gemini-nano-banana-3` | $0.0336 (1K), $0.0504 (2K), $0.113 (4K), $0.3402 (8K) |
+| Image (compatible 1K–4K) | Nano Banana 2.1 | `gemini-nano-banana-2.1` | $0.034–0.113 / image (1K–4K) |
+| Image (5-char & style-slot fusion) | Nano Banana Pro | `gemini-3-pro-image` | $0.134–0.24 / image (1K/2K–4K) |
 | Video (3s–15s, extend up to 30s) | Gemini Omni 1.2 Flash | `gemini-omni-1.2-flash` | ~$0.10 / second (720p) — always quoted first |
 | Storyboard / Code visuals (fast daily driver) | Gemini 4 Hydrogen | `gemini-4-hydrogen` | $1.50/1M input, $7.50/1M output+thinking (Free tier also in AI Studio) |
 | Storyboard / Code visuals (fast frontier execution) | Gemini 4 Neon | `gemini-4-neon` | $3.00/1M input, $15.00/1M output+thinking |
-| Storyboard / Code visuals (efficient frontier reasoning) | Gemini 4 Argon | `gemini-4-argon` | $2/1M input, $10/1M output+thinking through Nov 30, 2026 ($4 / $20 starting Dec 1, 2026) |
-| Storyboard / Code visuals (maximum reasoning depth & 3D/shaders) | Gemini 4 Carbon | `gemini-4-carbon` | $2/1M input, $10/1M output+thinking through Nov 30, 2026 ($4 / $20 starting Dec 1, 2026) |
+| Storyboard / Code visuals (efficient frontier reasoning; routes to Carbon Dec 15, 2026) | Gemini 4 Argon | `gemini-4-argon` | $4.00/1M input, $20.00/1M output+thinking |
+| Storyboard / Code visuals (maximum reasoning depth & 3D/shaders) | Gemini 4 Carbon | `gemini-4-carbon` | $4.00/1M input, $20.00/1M output+thinking |
 
-Figures above are Google's published Standard (synchronous) tier pricing as of November 2026 — see https://ai.google.dev/gemini-api/docs/pricing. Every call above goes through Google's Interactions API (`client.interactions.create`) and every one of them is billable — quote current pricing and get approval before any of them, not only video. Each model has its own recipe file in `models/` holding the exact request shape, response handling, and gotchas. When Google ships a better model, you add one markdown file and the skill learns it. Nothing else changes.
+Figures above are Google's published Standard (synchronous) tier pricing as of December 2026 — see https://ai.google.dev/gemini-api/docs/pricing. Every call above goes through Google's Interactions API (`client.interactions.create`) and every one of them is billable — quote current pricing and get approval before any of them, not only video. Each model has its own recipe file in `models/` holding the exact request shape, response handling, and gotchas. When Google ships a better model, you add one markdown file and the skill learns it. Nothing else changes.
 
 ## Install & Supported Agents
 
@@ -143,7 +144,7 @@ First run with no folder yet? The skill creates `generations/refs/brand/`, tells
 Almost everything in this skill is a constraint, and the constraints are what make it usable daily rather than what limits it:
 
 - **Quote before every paid call — image, video, or reasoning.** Video is the expensive lane, but images and frontier reasoning aren't free either. The skill states model and expected dollars (plus duration, for video), then waits for an explicit go. One approval covers exactly one run.
-- **Draft cheap, finish pretty.** Iterate on Nano Banana 2 Lite; rerun your favourite on Nano Banana 2.1 (with 2K/4K, panoramic ratios, and up to 4-character / 10-object fusion), or on Pro when the job needs 5-character consistency, dedicated style references, or dense layout reasoning. Use the Gemini 4 suite (**Gemini 4 Hydrogen** for fast prototyping, **Gemini 4 Neon** for fast frontier execution, or **Gemini 4 Argon** for deep 3D/shader and storyboard reasoning) when you need multi-shot storyboards, pre-planned infographic copy, or SVG / Three.js / GLSL shader code visuals. You stop paying premium prices for throwaway drafts.
+- **Draft cheap, finish pretty.** Iterate on Nano Banana 2 Lite; rerun your favourite on Nano Banana 3 (with `1K`–`8K`, RGBA alpha, 3–6 decomposed layers, upsampling, layered SVGs, hard masks, panoramic ratios, and up to 4-character / 10-object fusion), or on Pro when the job needs 5-character consistency or dedicated style references. Use the Gemini 4 suite (**Gemini 4 Hydrogen** for fast prototyping, **Gemini 4 Neon** for fast frontier execution, or **Gemini 4 Carbon** for deep 3D/shader and storyboard reasoning) when you need multi-shot storyboards, pre-planned infographic copy, or Three.js / GLSL shader code visuals. You stop paying premium prices for throwaway drafts.
 - **Real refs, never described.** If a needed reference image is missing, the skill stops and asks for it instead of approximating your brand from a text description.
 - **Logged, so a rerun starts from the truth, not memory.** No model here documents a seed parameter — nothing promises pixel-identical repeats — so the sidecar logs the exact prompt, references, and response ID instead. "Same image but change the headline" reuses that logged prompt and those references and changes only that one thing, instead of re-rolling the whole composition from a half-remembered description. For series that must match (a character, a product line), the approved first image goes back in as a reference for every image after it.
 - **One flat folder, in your workspace.** Every output lands in a `generations/` folder at the root of the project you're working in, no subfolders — your images live next to the code that uses them, not off in your home directory. Any gallery, script, or plain folder search can read the project's whole media library with zero setup. (Running outside any project? It falls back to `~/generations` so files still have one predictable home.)
@@ -168,18 +169,20 @@ Almost everything in this skill is a constraint, and the constraints are what ma
 ```
 plugins/nanobanana-skill/                the Claude Code plugin (the folder submitted to the plugin directory)
   .claude-plugin/plugin.json             plugin manifest
+  .claude-plugin/icon.png                1024x1024 PNG directory listing icon
   skills/generate/                       the skill itself — this folder is what gets installed as `generate`
     SKILL.md                             the brain: routing table, rules, logging contract
     references/
       prompt-engineering.md              golden rules, 9-dimension discovery, 2D-to-3D, localization & $0 request validator
     models/
-      nano-banana-2-lite.md              draft image recipe — sync, 1K, sub-2s latency, the default
-      nano-banana-2.md                   standard image recipe — Nano Banana 2.1 (1K-4K, panoramic, up to 14 refs)
-      nano-banana-pro.md                 quality image recipe — up to 14 reference images (5 chars, 6 objects, 3 style)
+      nano-banana-2-lite.md              draft image recipe — sync, 1K, sub-2s latency
+      nano-banana-3.md                   flagship image recipe — Nano Banana 3 (1K-8K, RGBA alpha, layers, upscale, SVG, masks)
+      nano-banana-2.md                   compatible image recipe — Nano Banana 2.1 (1K-4K, panoramic, up to 14 refs)
+      nano-banana-pro.md                 5-char & style-slot recipe — up to 14 reference images (5 chars, 6 objects, 3 style)
       gemini-omni-flash.md               video recipe — Gemini Omni 1.2 Flash (3s-15s, 360p-4K, interpolation, extension up to 30s)
       gemini-4-hydrogen.md               fast reasoning & UI/SVG prototyping recipe — daily driver (1M context, xhigh thinking)
       gemini-4-neon.md                   fast frontier reasoning & code visuals recipe — storyboards, SVG/Three.js (1M context, xhigh thinking)
-      gemini-4-argon.md                  efficient frontier reasoning & code visuals recipe — storyboards, copy planning, SVG/Three.js (1M context)
+      gemini-4-argon.md                  efficient frontier reasoning & code visuals recipe — auto-routes to Carbon Dec 15, 2026 (1M context)
       gemini-4-carbon.md                 maximum-depth reasoning & 3D/shader recipe — complex Three.js, GLSL shaders, verification (1M context)
 ```
 
@@ -203,7 +206,7 @@ Marketplaces like [skills.sh](https://skills.sh) run automated audits (with Gen,
 
 - **Network calls** — every generation is a real HTTPS request to Google's `generativelanguage.googleapis.com`, carrying your prompt, references, and API key. No other endpoint is ever contacted.
 - **Secret handling** — it only ever reads `GEMINI_API_KEY`, from the environment or a `.env` file you set up yourself (see Setting the key above); it never creates or edits `.env`, `.env.example`, or `.gitignore`. The key never leaves your machine except in the direct call to Google.
-- **A package install** — if the official `google-genai` PyPI package isn't already present, the skill installs it after telling you — the one dependency this system has, and Google's own SDK, not a third-party wrapper.
+- **No silent package installs** — the recipes use Google's official `google-genai` PyPI SDK; if it isn't installed in your Python environment, the skill stops and asks you to install it yourself rather than running package launchers automatically.
 - **File writes** — confined to the workspace: `generations/` and `generations/refs/`. Nothing outside the current project, and nothing related to key setup.
 
 The exact request shape behind every call is in `models/*.md` if you'd rather verify it yourself than take this list on faith.
@@ -221,10 +224,10 @@ The exact request shape behind every call is in `models/*.md` if you'd rather ve
 ## Frequently Asked Questions (FAQ)
 
 ### What is the Nano Banana skill?
-`nanobanana-skill` is an open-source agent skill that brings Google's Nano Banana image models — Nano Banana 2 Lite, Nano Banana 2.1, and Nano Banana Pro — plus Gemini Omni 1.2 Flash video and Gemini 4 reasoning into Claude Code, Cursor, Antigravity, Codex, and OpenCode. Ask in plain language for a Nano Banana image, a Pro Nano Banana render, or a Nano Banana prompt (or type `/generate`), and it quotes the cost before every paid call.
+`nanobanana-skill` is an open-source agent skill that brings Google's Nano Banana image models — **Nano Banana 3**, Nano Banana 2 Lite, Nano Banana 2.1, and Nano Banana Pro — plus Gemini Omni 1.2 Flash video and Gemini 4 reasoning into Claude Code, Cursor, Antigravity, Codex, and OpenCode. Ask in plain language for a Nano Banana 3 image, an 8K upscale, a transparent RGBA icon, decomposed layers, a Pro Nano Banana render, or a Nano Banana prompt (or type `/generate`), and it quotes the cost before every paid call.
 
-### How do I use Google Nano Banana 2.1 and Nano Banana Pro in Claude Code or Cursor?
-Install the skill with `npx skills add AntonioCardenas/generate-nanobanana` (or `/plugin marketplace add AntonioCardenas/generate-nanobanana` inside Claude Code), export your `GEMINI_API_KEY` from Google AI Studio, and run `/generate` in chat. The agent automatically routes drafts to Nano Banana 2 Lite (`1K`) and finals to Nano Banana 2.1 (`1K`–`4K`, panoramic ratios) or Nano Banana Pro (`2K`–`4K`, up to 14 references).
+### How do I use Google Nano Banana 3 and Nano Banana Pro in Claude Code or Cursor?
+Install the skill with `npx skills add AntonioCardenas/generate-nanobanana` (or `/plugin marketplace add AntonioCardenas/generate-nanobanana` inside Claude Code), export your `GEMINI_API_KEY` from Google AI Studio, and run `/generate` in chat. The agent automatically routes drafts to Nano Banana 2 Lite (`1K`) and finals to Nano Banana 3 (`1K`–`8K`, panoramic ratios, RGBA alpha, layer decomposition, upsampling, layered SVGs, hard masks) or Nano Banana Pro (`2K`–`4K`, 5 characters + 3 style slots).
 
 ### How do I keep consistent characters, logos, and brand colors across AI-generated images?
 Link your brand folder once (`/generate link ./brand-assets as brand`), optional `style.md` included, and invoke `/generate on brand ...`. Instead of approximating logos or faces in text, the skill encodes your real PNG/JPEG/WEBP assets into `input` and chains multi-shot series via **Series Lock** and `previous_interaction_id`.

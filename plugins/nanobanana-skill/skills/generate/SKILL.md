@@ -1,11 +1,11 @@
 ---
 name: generate
-description: Generate images, videos, storyboards, code visuals, and studio-grade Nano Banana prompts using Google's Gemini media and reasoning models (Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, Gemini Omni 1.2 Flash, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini 4 Hydrogen) via the Gemini API. Use this whenever the user asks to generate, create, localize, or make an image or video, asks for a Nano Banana, Nano Banana Pro ("pro nano banana"), or "image nano banana" render, wants an optimized Nano Banana prompt ("/generate prompt" or "nano banana prompt"), wants a thumbnail, wants to convert a 2D sketch/floor plan/wireframe to 3D or high-fidelity media, wants to animate a still image, says "generate on brand" or "generate from reference", wants to link or import a folder of reference images, or invokes /generate or /generate frf — even if they don't name a specific model, and even if they just describe a visual they want without saying "generate."
+description: Generate images, videos, storyboards, code visuals, and studio-grade Nano Banana prompts using Google's Gemini media and reasoning models (Nano Banana 3, Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, Gemini Omni 1.2 Flash, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini 4 Hydrogen) via the Gemini API. Use this whenever the user asks to generate, create, localize, upscale, segment, decompose into layers, mask-edit, or make an image, transparent PNG, layered SVG, depth/normal map, or video, asks for a Nano Banana, Nano Banana 3, Nano Banana Pro ("pro nano banana"), or "image nano banana" render, wants an optimized Nano Banana prompt ("/generate prompt" or "nano banana prompt"), wants a thumbnail, wants to convert a 2D sketch/floor plan/wireframe to 3D or high-fidelity media, wants to animate a still image, says "generate on brand" or "generate from reference", wants to link or import a folder of reference images, or invokes /generate or /generate frf — even if they don't name a specific model, and even if they just describe a visual they want without saying "generate."
 ---
 
 # /generate
 
-Calls Google's Gemini media and frontier reasoning models directly through the Gemini API — no third-party routing layer. One key, one bill, and access to the newest Google-specific features (Nano Banana 2.1's panoramic ratios, visual localization, and search grounding, Nano Banana Pro's 14-reference fusion and 2D-to-3D dimensional translation, Omni 1.2 Flash's 3s–15s 1080p/4K video and up to 30s extensions, and the Gemini 4 Carbon / Argon / Neon / Hydrogen 1M-token storyboard and code-visual reasoning suite) as soon as they ship.
+Calls Google's Gemini media and frontier reasoning models directly through the Gemini API — no third-party routing layer. One key, one bill, and access to the newest Google-specific features (Nano Banana 3's `1K`–`8K` output, native RGBA alpha transparency, 3–6 layer decomposition, object segmentation, promptable dense perception maps, direct `2K`/`4K`/`8K` upsampling, layered editable SVGs, hard binary-mask editing, panoramic ratios, visual localization, and Web/Image Search grounding; Nano Banana Pro's 5-character + 3-style-slot 14-reference fusion; Omni 1.2 Flash's 3s–15s 1080p/4K video and up to 30s extensions; and the Gemini 4 Carbon / Argon / Neon / Hydrogen 1M-token storyboard and code-visual reasoning suite) as soon as they ship.
 
 ## How a generation flows
 
@@ -20,30 +20,32 @@ Calls Google's Gemini media and frontier reasoning models directly through the G
 | Task | Model | Model ID | Recipe |
 |---|---|---|---|
 | Image (draft) | Nano Banana 2 Lite | `gemini-3.1-flash-lite-image` | `models/nano-banana-2-lite.md` |
-| Image (standard) | Nano Banana 2.1 | `gemini-nano-banana-2.1` | `models/nano-banana-2.md` |
-| Image (quality) | Nano Banana Pro | `gemini-3-pro-image` | `models/nano-banana-pro.md` |
+| Image (standard, 8K, alpha, layers, upscale, SVG, masks) | Nano Banana 3 | `gemini-nano-banana-3` | `models/nano-banana-3.md` |
+| Image (previous standard, 1K–4K compatible) | Nano Banana 2.1 | `gemini-nano-banana-2.1` | `models/nano-banana-2.md` |
+| Image (5-char & style-slot reference fusion) | Nano Banana Pro | `gemini-3-pro-image` | `models/nano-banana-pro.md` |
 | Video (3s–15s, extend up to 30s) | Gemini Omni 1.2 Flash | `gemini-omni-1.2-flash` | `models/gemini-omni-flash.md` |
 | Storyboard / Code visuals (fast daily driver) | Gemini 4 Hydrogen | `gemini-4-hydrogen` | `models/gemini-4-hydrogen.md` |
 | Storyboard / Code visuals (fast frontier execution) | Gemini 4 Neon | `gemini-4-neon` | `models/gemini-4-neon.md` |
-| Storyboard / Code visuals (efficient frontier reasoning) | Gemini 4 Argon | `gemini-4-argon` | `models/gemini-4-argon.md` |
+| Storyboard / Code visuals (efficient frontier reasoning; auto-routes to Carbon Dec 15, 2026) | Gemini 4 Argon | `gemini-4-argon` | `models/gemini-4-argon.md` |
 | Storyboard / Code visuals (maximum reasoning depth & 3D/shaders) | Gemini 4 Carbon | `gemini-4-carbon` | `models/gemini-4-carbon.md` |
 
-`gemini-3.1-flash-image` (Nano Banana 2) was deprecated 2026-10-06 (shut down 2026-10-29) in favor of the GA `gemini-nano-banana-2.1` (and `imagen-4.0-*` shut down 2026-08-17). `gemini-omni-1.1-flash`, `gemini-omni-flash-preview`, and `veo-3.1-*-preview` are superseded by the GA `gemini-omni-1.2-flash`. `gemini-3-pro-image-preview` shut down 2026-06-25 in favor of `gemini-3-pro-image`. Model IDs move on Google's schedule, not this skill's; always read the recipe file rather than trusting this table from memory.
+`gemini-nano-banana-3` (GA 2026-12-08) is the default high-efficiency production model (`1K`–`8K`); `gemini-nano-banana-2.1` (GA 2026-10-06) remains active with no announced shutdown date. `gemini-3.1-flash-image` (Nano Banana 2) is superseded by `gemini-nano-banana-3` (and `imagen-4.0-*` shut down 2026-08-17). `gemini-omni-1.1-flash`, `gemini-omni-flash-preview`, and `veo-3.1-*-preview` are superseded by the GA `gemini-omni-1.2-flash`. `gemini-3-pro-image-preview` shut down 2026-06-25 in favor of `gemini-3-pro-image`. `gemini-4-argon` is deprecated and automatically routes to `gemini-4-carbon` starting 2026-12-15. Model IDs move on Google's schedule, not this skill's; always read the recipe file rather than trusting this table from memory.
 
-Rough costs, Standard (sync) tier as of November 2026 — re-check https://ai.google.dev/gemini-api/docs/pricing before quoting, these move:
+Rough costs, Standard (sync) tier as of December 2026 — re-check https://ai.google.dev/gemini-api/docs/pricing before quoting, these move:
 
 | Job | Ballpark |
 |---|---|
-| Draft image (Lite) | ~$0.034 (1K only; $30/1M image tokens) |
-| Standard image (Nano Banana 2.1) | $0.034–0.113 (1K–4K; $30/1M image tokens) |
-| Quality image (Pro) | $0.134–0.24 (1K/2K–4K; $120/1M image tokens) |
+| Draft image (Lite) | ~$0.034 (1K only; $30/1M image tokens, $0.25/1M input) |
+| Standard / 8K / Alpha / Layered image (Nano Banana 3) | $0.0336 (1K), $0.0504 (2K), $0.113 (4K), $0.3402 (8K) ($30/1M image tokens, $1.50/1M input, $7.50/1M text+thinking) |
+| Compatible 1K–4K image (Nano Banana 2.1) | $0.034–0.113 (1K–4K; $30/1M image tokens, $1.50/1M input) |
+| Quality / 5-char & style-slot image (Pro) | $0.134–0.24 (1K/2K–4K; $120/1M image tokens) |
 | Video, per second (Omni 1.2 Flash) | ~$0.10 (720p, ~5,792 tokens/s at $17.50/1M video tokens) — quote from docs, this is what the approval gate is for |
 | Storyboard / Code visuals (Gemini 4 Hydrogen) | $1.50/1M input, $7.50/1M output+thinking tokens (Free tier also available in AI Studio) |
 | Storyboard / Code visuals (Gemini 4 Neon) | $3.00/1M input, $15.00/1M output+thinking tokens (Paid tier only) |
-| Storyboard / Code visuals (Gemini 4 Argon) | $2.00/1M input, $10.00/1M output+thinking tokens through Nov 30, 2026 ($4.00 / $20.00 starting Dec 1, 2026; Paid tier only) |
-| Storyboard / Code visuals (Gemini 4 Carbon) | $2.00/1M input, $10.00/1M output+thinking tokens through Nov 30, 2026 ($4.00 / $20.00 starting Dec 1, 2026; Paid tier only) |
+| Storyboard / Code visuals (Gemini 4 Argon) | $4.00/1M input, $20.00/1M output+thinking tokens (deprecated; auto-routes to Carbon Dec 15, 2026) |
+| Storyboard / Code visuals (Gemini 4 Carbon) | $4.00/1M input, $20.00/1M output+thinking tokens (Paid tier only) |
 
-Every row above is billable on the paid API — image generation is not free just because it's cheap, and Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, and Omni 1.2 Flash have no free tier. Quote current pricing and get explicit approval before any paid call, not only video (see Rules).
+Every row above is billable on the paid API — image generation is not free just because it's cheap, and Nano Banana 3, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, and Omni 1.2 Flash have no free tier. Quote current pricing and get explicit approval before any paid call, not only video (see Rules).
 
 
 ## Reference library
@@ -81,7 +83,7 @@ If the user doesn't name the set, default to the folder's own name. To resolve a
 
 **Where the output lands.** By default, ref-based generations save flat into the workspace's `generations/` folder like everything else. A set can override that with an `output` folder — set it in `sets.json`, or just say "save these to public/images" — and then the generated file and its sidecar land there instead, ready to use in the project. Outputs never save into the refs folder itself: references in, results out, the two never mix.
 
-Don't dump the whole folder into every call. Pick the images relevant to the job — the logo for a logo placement, style shots for a look, the product photos for that product — up to the model's reference limit: 1-2 for fast drafting on Nano Banana 2 Lite, up to 14 on Nano Banana 2.1 (up to 4 characters + 10 objects), and up to 14 on Nano Banana Pro (up to 5 characters + 6 objects + 3 style refs). If the set holds more relevant images than a Lite draft should take, use the strongest 1-2 for drafting and the fuller set on the final rerun. Always tell the user which files went into the call; the sidecar log records them regardless.
+Don't dump the whole folder into every call. Pick the images relevant to the job — the logo for a logo placement, style shots for a look, the product photos for that product — up to the model's reference limit: 1-2 for fast drafting on Nano Banana 2 Lite, up to 14 on Nano Banana 3 and Nano Banana 2.1 (up to 4 characters + 10 objects), and up to 14 on Nano Banana Pro (up to 5 characters + 6 objects + 3 style refs). If the set holds more relevant images than a Lite draft should take, use the strongest 1-2 for drafting and the fuller set on the final rerun. Always tell the user which files went into the call; the sidecar log records them regardless.
 
 ## Determinism & coherence
 
@@ -89,9 +91,9 @@ Two different jobs hide under "make it again": re-running one image, and keeping
 
 **Iterate by delta.** For "same image but change X": read the original's sidecar, reuse its exact prompt and reference images, and edit only the words that describe X. Hold model, `image_size`, and `aspect_ratio` fixed too — changing any of them re-rolls the composition. Never reconstruct the prompt from memory when the sidecar holds the exact original — that's the whole reason it's logged.
 
-**Chain edits statefully instead of re-rolling.** The Interactions API supports `previous_interaction_id` for turning one interaction into a server-side edit of the last, rather than a fresh generation — documented across Nano Banana 2.1 / Lite / Pro, Gemini Omni Flash, and Gemini 4 Argon (see each recipe for the exact shape). Log the response `id` in every sidecar so a later edit can chain onto it.
+**Chain edits statefully instead of re-rolling.** The Interactions API supports `previous_interaction_id` for turning one interaction into a server-side edit of the last, rather than a fresh generation — documented across Nano Banana 3 (except `svg_layering`), Nano Banana 2.1 / Lite / Pro, Gemini Omni Flash, and Gemini 4 (see each recipe for the exact shape). Log the response `id` in every sidecar so a later edit can chain onto it.
 
-**Promoting a draft doesn't carry anything forward automatically.** Promoting a picked Lite draft to Nano Banana 2.1 or Pro re-rolls the composition from the prompt alone. The coherence lever there is the draft itself: pass the picked draft image as a reference alongside the original prompt, so the final is anchored to approved pixels rather than to a fresh roll of the same words.
+**Promoting a draft doesn't carry anything forward automatically.** Promoting a picked Lite draft to Nano Banana 3, Nano Banana 2.1, or Pro re-rolls the composition from the prompt alone unless anchored. Pass the picked draft image as a reference alongside the original prompt (or use Nano Banana 3's `image_config={"task": "upscale"}` when you want pure `2K`/`4K`/`8K` resolution upsampling with zero composition drift).
 
 **Style anchors for sets.** A reference set may carry a `style.md` — in `generations/refs/<name>/` for imported sets, in the linked folder for linked sets — holding a short, fixed description of the set's look: palette, lighting, camera, rendering style. When present, prepend its contents to the prompt **verbatim** on every generation from that set. Don't paraphrase it; the whole point is that the same words hit the model every time. The sidecar's `prompt` field records the full assembled prompt, style block included. (`style.md` is a text anchor, never a reference image — don't try to send it as one.)
 
@@ -106,6 +108,7 @@ See [`references/prompt-engineering.md`](references/prompt-engineering.md) for t
 - **Exact On-Image Text & Visual Localization (`/generate localize <image> <language>`)** — Always wrap exact rendered text in `"quotation marks"` with explicit font-style cues (`"bold Art Deco gold serif"`). To translate text inside an existing graphic while keeping its typography, layout, and lighting intact, pass the image in `input` (or chain via `previous_interaction_id`) and prompt: `"Translate all text in this image into <language>, keeping typography style, layout, and lighting identical."`
 - **Dimensional Translation (`2D <-> 3D`: `/generate 2d-to-3d <sketch>`)** — Pass a hand-drawn product sketch, 2D architectural floor plan, or flat UI wireframe in `input` to render photorealistic 3D studio objects, interior visualizations, or high-fidelity design comps.
 - **Structural Control via Layout Sketches (`/generate sketch <wireframe> …`)** — Upload a rough layout sketch or grid diagram in `input` to dictate exact spatial placement of subjects, text blocks, and negative-space safe zones.
+- **Nano Banana 3 Specialist Modes (`v1beta`, see `models/nano-banana-3.md`)** — Native RGBA alpha cutouts (`response_format.background="transparent"`), 3–6 full-canvas registered PNG layer decomposition, single/multi-object & red-box visual-markup segmentation, dense visual perception maps (instance masks, metric depth, 3D surface normals), direct `2K`/`4K`/`8K` upsampling (`image_config={"task": "upscale"}`), editable layered SVGs (`image_config={"task": "svg_layering"}`), and binary PNG hard-mask inpainting (`reference_type="base_image"` + `"mask"`).
 
 ## Supported Environments & Agents
 
@@ -137,7 +140,7 @@ The recipes in `models/` use Google's official `google-genai` Python SDK (`from 
 
 **Quote cost and wait for explicit go-ahead before any paid generation — image or video.** Every call in this skill spends real money against the user's Google AI Studio billing, not just video. A quote alone isn't approval, and one approval covers exactly one run. If a rerun is needed, quote and confirm again.
 
-**Draft on Nano Banana 2 Lite first; rerun the picked favorite on Nano Banana 2.1 or Pro.** This mirrors how the models are positioned — Lite for sub-2s 1K iteration, Nano Banana 2.1 for 1K/2K/4K finals, panoramic ratios, and up to 4-character / 10-object fusion, and Pro when the job needs 5-character consistency, dedicated style-reference slots, or the heaviest layout reasoning. Use the Gemini 4 suite (**Gemini 4 Hydrogen** for fast prototyping and reference analysis, **Gemini 4 Neon** for fast end-to-end frontier execution, **Gemini 4 Argon** for efficient frontier 3D/storyboard reasoning, or **Gemini 4 Carbon** for maximum sustained reasoning depth on complex shaders/3D scenes) when a job needs multi-shot storyboarding, dense infographic copy planning before image generation, or code-driven vector/3D visuals (SVG, Three.js, Canvas, GLSL shaders).
+**Draft on Nano Banana 2 Lite first; rerun the picked favorite on Nano Banana 3 (or Pro when 5 characters / style slots are needed).** This mirrors how the models are positioned — Lite for sub-2s 1K iteration, **Nano Banana 3** (`gemini-nano-banana-3`) as the default production finisher for `1K`–`8K` finals, panoramic ratios, native RGBA transparency, layer decomposition, segmentation, upsampling, layered SVGs, hard-mask edits, and up to 4-character / 10-object fusion (`gemini-nano-banana-2.1` remains available for `1K`–`4K` compatibility), and **Nano Banana Pro** (`gemini-3-pro-image`) when the job needs 5-character consistency or dedicated style-reference slots (up to 3). Use the Gemini 4 suite (**Gemini 4 Hydrogen** for fast prototyping and reference analysis, **Gemini 4 Neon** for fast end-to-end frontier execution, or **Gemini 4 Carbon** for maximum sustained reasoning depth on complex shaders/3D scenes; `gemini-4-argon` auto-routes to Carbon Dec 15, 2026) when a job needs multi-shot storyboarding, dense infographic copy planning before image generation, or code-driven interactive visuals (Three.js, Canvas, GLSL shaders).
 
 **Never describe a face or logo in a text prompt — pass the real image as a reference instead.** Descriptions of specific people or brand marks drift from the source almost every time. If the reference file is missing, stop and ask rather than approximating.
 
