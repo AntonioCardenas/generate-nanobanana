@@ -123,10 +123,11 @@ Install using the skills CLI:
 npx skills add AntonioCardenas/generate-nanobanana
 ```
 
-Or manually clone into your agent's skills directory:
+Or clone the repo elsewhere and copy the skill folder into your agent's skills directory (the skill lives in `plugins/nanobanana-skill/skills/generate/`, not at the repo root):
 
 ```bash
-git clone https://github.com/AntonioCardenas/generate-nanobanana ~/.claude/skills/generate
+git clone https://github.com/AntonioCardenas/generate-nanobanana ~/tools/nanobanana-skill
+cp -R ~/tools/nanobanana-skill/plugins/nanobanana-skill/skills/generate ~/.claude/skills/generate
 ```
 
 ## Updating
@@ -134,7 +135,7 @@ git clone https://github.com/AntonioCardenas/generate-nanobanana ~/.claude/skill
 "/generate update" — or any ask to update this skill — refreshes the installed copy in place:
 
 1. **Find the install** — the folder this `SKILL.md` was loaded from.
-2. **Refresh it** — if the folder is a git clone (has `.git`), run `git pull` inside it. Otherwise re-run `npx skills add AntonioCardenas/generate-nanobanana`, which re-resolves to the latest and overwrites the install; if that's unavailable, clone the repo to a temp folder and copy `SKILL.md`, `models/`, `references/`, and the READMEs over the installed files.
+2. **Refresh it** — re-run `npx skills add AntonioCardenas/generate-nanobanana`, which re-resolves to the latest and overwrites the install; if that's unavailable, clone the repo to a temp folder and copy `SKILL.md`, `models/`, and `references/` from its `plugins/nanobanana-skill/skills/generate/` over the installed files. Don't `git pull` an install folder that is a full clone of the repo: the skill moved into `plugins/nanobanana-skill/skills/generate/`, so the pull would leave no `SKILL.md` at the folder's top — reinstall it as above instead.
 3. **Report what changed** — summarize the recent commit titles or the diff of `SKILL.md`, `models/`, and `references/`, so the user knows what they just got.
 4. **Restart to load it** — the running session keeps the old version; tell the user to restart, same as after a fresh install.
 

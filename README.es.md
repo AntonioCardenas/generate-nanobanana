@@ -83,8 +83,10 @@ Si prefieres hacerlo manualmente:
 ```bash
 git clone https://github.com/AntonioCardenas/generate-nanobanana ~/tools/nanobanana-skill
 mkdir -p ~/.claude/skills
-cp -R ~/tools/nanobanana-skill ~/.claude/skills/generate
+cp -R ~/tools/nanobanana-skill/plugins/nanobanana-skill/skills/generate ~/.claude/skills/generate
 ```
+
+La skill vive en `plugins/nanobanana-skill/skills/generate/`, así que copia esa carpeta y no el repositorio completo. **¿Vienes de una versión anterior a esta estructura?** Si clonaste el repositorio directamente en `~/.claude/skills/generate`, un `git pull` ahora deja esa carpeta sin `SKILL.md` en su raíz — bórrala y reinstala con `npx skills add` o con los pasos de arriba.
 
 **Reinicia tu sesión del agente solo si esta es la primera skill que instalas.** La mayoría de los agentes (Claude Code incluido) vigilan un directorio de skills ya existente y detectan skills nuevas o actualizadas a mitad de sesión sin reiniciar — pero la primerísima instalación crea ese directorio, y el detector de cambios solo cubre directorios que ya existían cuando comenzó la sesión. Si `/generate` no aparece justo después de instalar, reinicia una vez; después de eso, las actualizaciones se aplican en caliente.
 
@@ -94,7 +96,7 @@ cp -R ~/tools/nanobanana-skill ~/.claude/skills/generate
 /generate update
 ```
 
-Refresca la copia instalada desde este repositorio (`git pull` para instalaciones clonadas, re-ejecutando `npx skills add` en los demás casos), te dice qué cambió y nunca toca tu carpeta `generations/` ni tus conjuntos de referencia. Reinicia la sesión después, igual que tras instalar. Volver a ejecutar el comando `npx skills add` manualmente también funciona.
+Refresca la copia instalada desde este repositorio (re-ejecutando `npx skills add`, o volviendo a copiar `plugins/nanobanana-skill/skills/generate/` desde un clon nuevo), te dice qué cambió y nunca toca tu carpeta `generations/` ni tus conjuntos de referencia. Reinicia la sesión después, igual que tras instalar. Volver a ejecutar el comando `npx skills add` manualmente también funciona.
 
 Luego simplemente pregunta:
 
@@ -162,21 +164,24 @@ Casi todo en esta skill es una restricción, y son estas restricciones las que l
 ## Qué hay aquí
 
 ```
-SKILL.md                          el cerebro: tabla de ruteo, reglas, contrato de registro
-references/
-  prompt-engineering.md           reglas de oro, descubrimiento en 9 dimensiones, 2D a 3D, localización y validador $0
-models/
-  nano-banana-2-lite.md           receta de borrador de imagen — síncrono, 1K, latencia <2s, predeterminado
-  nano-banana-2.md                receta de imagen estándar — Nano Banana 2.1 (1K-4K, panorámico, hasta 14 refs)
-  nano-banana-pro.md              receta de imagen de calidad — hasta 14 referencias (5 personajes, 6 objetos, 3 estilo)
-  gemini-omni-flash.md            receta de video — Gemini Omni 1.2 Flash (3s-15s, 360p-4K, interpolación, extensión hasta 30s)
-  gemini-4-hydrogen.md            receta de razonamiento rápido y prototipado UI/SVG — uso diario (contexto 1M, thinking xhigh)
-  gemini-4-neon.md                receta de razonamiento de frontera veloz y código visual — storyboards, SVG/Three.js (contexto 1M)
-  gemini-4-argon.md               receta de razonamiento de frontera eficiente y código visual — storyboards, copy, SVG/Three.js (contexto 1M)
-  gemini-4-carbon.md              receta de máxima profundidad de razonamiento y 3D/shaders — Three.js, GLSL shaders (contexto 1M)
+plugins/nanobanana-skill/                el plugin de Claude Code (la carpeta enviada al directorio de plugins)
+  .claude-plugin/plugin.json             manifiesto del plugin
+  skills/generate/                       la skill en sí — esta carpeta es la que se instala como `generate`
+    SKILL.md                             el cerebro: tabla de ruteo, reglas, contrato de registro
+    references/
+      prompt-engineering.md              reglas de oro, descubrimiento en 9 dimensiones, 2D a 3D, localización y validador $0
+    models/
+      nano-banana-2-lite.md              receta de borrador de imagen — síncrono, 1K, latencia <2s, predeterminado
+      nano-banana-2.md                   receta de imagen estándar — Nano Banana 2.1 (1K-4K, panorámico, hasta 14 refs)
+      nano-banana-pro.md                 receta de imagen de calidad — hasta 14 referencias (5 personajes, 6 objetos, 3 estilo)
+      gemini-omni-flash.md               receta de video — Gemini Omni 1.2 Flash (3s-15s, 360p-4K, interpolación, extensión hasta 30s)
+      gemini-4-hydrogen.md               receta de razonamiento rápido y prototipado UI/SVG — uso diario (contexto 1M, thinking xhigh)
+      gemini-4-neon.md                   receta de razonamiento de frontera veloz y código visual — storyboards, SVG/Three.js (contexto 1M)
+      gemini-4-argon.md                  receta de razonamiento de frontera eficiente y código visual — storyboards, copy, SVG/Three.js (contexto 1M)
+      gemini-4-carbon.md                 receta de máxima profundidad de razonamiento y 3D/shaders — Three.js, GLSL shaders (contexto 1M)
 ```
 
-Después de instalar, verifica que la carpeta `models/` se haya colocado junto a `SKILL.md` en tu directorio de skills. La tabla de ruteo apunta a esos archivos de recetas, por lo que si solo se transfirió `SKILL.md`, las generaciones fallarán en el paso de "leer la receta".
+Las pruebas (`tests/`), las imágenes, `package.json` y los README quedan en la raíz del repositorio, fuera de la carpeta del plugin. Después de instalar, verifica que la carpeta `models/` se haya colocado junto a `SKILL.md` en tu directorio de skills. La tabla de ruteo apunta a esos archivos de recetas, por lo que si solo se transfirió `SKILL.md`, las generaciones fallarán en el paso de "leer la receta".
 
 ## Lo que esto no es
 

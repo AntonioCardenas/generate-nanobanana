@@ -85,8 +85,10 @@ Prefer to do it by hand:
 ```bash
 git clone https://github.com/AntonioCardenas/generate-nanobanana ~/tools/nanobanana-skill
 mkdir -p ~/.claude/skills
-cp -R ~/tools/nanobanana-skill ~/.claude/skills/generate
+cp -R ~/tools/nanobanana-skill/plugins/nanobanana-skill/skills/generate ~/.claude/skills/generate
 ```
+
+The skill lives in `plugins/nanobanana-skill/skills/generate/`, so copy that folder rather than the whole repo. **Upgrading from a version before this layout?** If you cloned the repo straight into `~/.claude/skills/generate`, a `git pull` now leaves no `SKILL.md` at the top of that folder — delete it and reinstall with `npx skills add` or the steps above.
 
 **Restart your agent session if this is the first skill you've ever installed.** Most agents (Claude Code included) watch an existing skills directory and pick up new or updated skills mid-session with no restart — but the very first skill install creates that directory, and the file watcher only covers directories that existed when the session started. If `/generate` doesn't show up right after installing, restart once; after that, updates apply live.
 
@@ -96,7 +98,7 @@ cp -R ~/tools/nanobanana-skill ~/.claude/skills/generate
 /generate update
 ```
 
-It refreshes the installed copy from this repo (`git pull` for cloned installs, re-running `npx skills add` otherwise), tells you what changed, and never touches your `generations/` folder or reference sets. Restart the session afterward, same as after installing. Re-running the `npx skills add` command yourself works too.
+It refreshes the installed copy from this repo (re-running `npx skills add`, or re-copying `plugins/nanobanana-skill/skills/generate/` from a fresh clone), tells you what changed, and never touches your `generations/` folder or reference sets. Restart the session afterward, same as after installing. Re-running the `npx skills add` command yourself works too.
 
 Then just ask:
 
@@ -164,21 +166,24 @@ Almost everything in this skill is a constraint, and the constraints are what ma
 ## What's here
 
 ```
-SKILL.md                          the brain: routing table, rules, logging contract
-references/
-  prompt-engineering.md           golden rules, 9-dimension discovery, 2D-to-3D, localization & $0 request validator
-models/
-  nano-banana-2-lite.md           draft image recipe — sync, 1K, sub-2s latency, the default
-  nano-banana-2.md                standard image recipe — Nano Banana 2.1 (1K-4K, panoramic, up to 14 refs)
-  nano-banana-pro.md              quality image recipe — up to 14 reference images (5 chars, 6 objects, 3 style)
-  gemini-omni-flash.md            video recipe — Gemini Omni 1.2 Flash (3s-15s, 360p-4K, interpolation, extension up to 30s)
-  gemini-4-hydrogen.md            fast reasoning & UI/SVG prototyping recipe — daily driver (1M context, xhigh thinking)
-  gemini-4-neon.md                fast frontier reasoning & code visuals recipe — storyboards, SVG/Three.js (1M context, xhigh thinking)
-  gemini-4-argon.md               efficient frontier reasoning & code visuals recipe — storyboards, copy planning, SVG/Three.js (1M context)
-  gemini-4-carbon.md              maximum-depth reasoning & 3D/shader recipe — complex Three.js, GLSL shaders, verification (1M context)
+plugins/nanobanana-skill/                the Claude Code plugin (the folder submitted to the plugin directory)
+  .claude-plugin/plugin.json             plugin manifest
+  skills/generate/                       the skill itself — this folder is what gets installed as `generate`
+    SKILL.md                             the brain: routing table, rules, logging contract
+    references/
+      prompt-engineering.md              golden rules, 9-dimension discovery, 2D-to-3D, localization & $0 request validator
+    models/
+      nano-banana-2-lite.md              draft image recipe — sync, 1K, sub-2s latency, the default
+      nano-banana-2.md                   standard image recipe — Nano Banana 2.1 (1K-4K, panoramic, up to 14 refs)
+      nano-banana-pro.md                 quality image recipe — up to 14 reference images (5 chars, 6 objects, 3 style)
+      gemini-omni-flash.md               video recipe — Gemini Omni 1.2 Flash (3s-15s, 360p-4K, interpolation, extension up to 30s)
+      gemini-4-hydrogen.md               fast reasoning & UI/SVG prototyping recipe — daily driver (1M context, xhigh thinking)
+      gemini-4-neon.md                   fast frontier reasoning & code visuals recipe — storyboards, SVG/Three.js (1M context, xhigh thinking)
+      gemini-4-argon.md                  efficient frontier reasoning & code visuals recipe — storyboards, copy planning, SVG/Three.js (1M context)
+      gemini-4-carbon.md                 maximum-depth reasoning & 3D/shader recipe — complex Three.js, GLSL shaders, verification (1M context)
 ```
 
-After installing, check that `models/` landed alongside `SKILL.md` in your skills directory. The routing table points at those recipe files, so if only `SKILL.md` came across, generations will fail at the "read the recipe" step.
+Tests (`tests/`), images, `package.json`, and the READMEs stay at the repo root, outside the plugin folder. After installing, check that `models/` landed alongside `SKILL.md` in your skills directory. The routing table points at those recipe files, so if only `SKILL.md` came across, generations will fail at the "read the recipe" step.
 
 ## What this is not
 

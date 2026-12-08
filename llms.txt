@@ -19,13 +19,13 @@
 
 ## Canonical Documentation
 
-- [Main Skill Specification (SKILL.md)](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/SKILL.md)
-- [Studio Prompt Architecture & $0 Offline Validator](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/references/prompt-engineering.md)
-- [Nano Banana 2.1 Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/nano-banana-2.md)
-- [Nano Banana Pro Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/nano-banana-pro.md)
-- [Nano Banana 2 Lite Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/nano-banana-2-lite.md)
-- [Gemini Omni 1.2 Flash Video Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/gemini-omni-flash.md)
-- [Gemini 4 Carbon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/gemini-4-carbon.md)
-- [Gemini 4 Argon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/gemini-4-argon.md)
-- [Gemini 4 Neon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/gemini-4-neon.md)
-- [Gemini 4 Hydrogen Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/models/gemini-4-hydrogen.md)
+- [Main Skill Specification (SKILL.md)](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/SKILL.md)
+- [Studio Prompt Architecture & $0 Offline Validator](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/references/prompt-engineering.md)
+- [Nano Banana 2.1 Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/nano-banana-2.md)
+- [Nano Banana Pro Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/nano-banana-pro.md)
+- [Nano Banana 2 Lite Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/nano-banana-2-lite.md)
+- [Gemini Omni 1.2 Flash Video Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/gemini-omni-flash.md)
+- [Gemini 4 Carbon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/gemini-4-carbon.md)
+- [Gemini 4 Argon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/gemini-4-argon.md)
+- [Gemini 4 Neon Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/gemini-4-neon.md)
+- [Gemini 4 Hydrogen Recipe](https://raw.githubusercontent.com/AntonioCardenas/generate-nanobanana/main/plugins/nanobanana-skill/skills/generate/models/gemini-4-hydrogen.md)

@@ -11,7 +11,7 @@
   "plugins": [
     {
       "name": "generate",
-      "source": "./",
+      "source": "./plugins/nanobanana-skill",
       "description": "Generate 1K-4K images, panoramic banners, 3s-15s videos, 2D-to-3D renders, and code visuals with Google Gemini Nano Banana & Gemini 4.",
       "version": "1.3.0",
       "author": {

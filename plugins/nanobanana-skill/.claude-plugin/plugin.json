@@ -1,0 +1,26 @@
+{
+  "name": "generate",
+  "version": "1.3.0",
+  "description": "Nano Banana skill: generate 1K-4K images, panoramic banners, 3s-15s videos, 2D-to-3D renders, and code visuals with Google Gemini Nano Banana, Nano Banana Pro & Gemini 4, behind a cost-approval gate.",
+  "author": {
+    "name": "Antonio Cardenas",
+    "url": "https://github.com/AntonioCardenas"
+  },
+  "homepage": "https://github.com/AntonioCardenas/generate-nanobanana",
+  "repository": "https://github.com/AntonioCardenas/generate-nanobanana",
+  "license": "MIT",
+  "keywords": [
+    "nanobanana",
+    "nanobanana-skill",
+    "nano-banana",
+    "nano-banana-pro",
+    "pro-nano-banana",
+    "nano-banana-image",
+    "image-nano-banana",
+    "nano-banana-2.1",
+    "gemini-4",
+    "gemini-omni",
+    "image-generation",
+    "video-generation"
+  ]
+}

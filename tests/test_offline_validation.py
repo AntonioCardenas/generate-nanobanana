@@ -398,8 +398,8 @@ class OfflineValidationTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         root = Path(__file__).resolve().parent.parent
-        cls.req_fixtures = json.loads((root / "references/fixtures/offline-request-fixtures.json").read_text(encoding="utf-8"))
-        cls.uri_fixtures = json.loads((root / "references/fixtures/offline-timeout-uri-fixtures.json").read_text(encoding="utf-8"))
+        cls.req_fixtures = json.loads((root / "plugins/nanobanana-skill/skills/generate/references/fixtures/offline-request-fixtures.json").read_text(encoding="utf-8"))
+        cls.uri_fixtures = json.loads((root / "plugins/nanobanana-skill/skills/generate/references/fixtures/offline-timeout-uri-fixtures.json").read_text(encoding="utf-8"))
 
     def test_valid_request_fixtures(self) -> None:
         for case in self.req_fixtures["valid_requests"]:
