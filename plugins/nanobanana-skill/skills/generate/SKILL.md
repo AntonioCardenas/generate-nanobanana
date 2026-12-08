@@ -1,6 +1,6 @@
 ---
 name: generate
-description: Generate images, videos, storyboards, code visuals, and studio-grade Nano Banana prompts using Google's Gemini media and reasoning models (Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, Gemini Omni 1.2 Flash, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini 4 Hydrogen) via the Gemini API. Use this whenever the user asks to generate, create, localize, or make an image or video, asks for a Nano Banana, Nano Banana Pro ("pro nano banana"), or "image nano banana" render, wants an optimized Nano Banana prompt ("/generate prompt" or "nano banana prompt"), wants a thumbnail, wants to convert a 2D sketch/floor plan/wireframe to 3D or high-fidelity media, wants to animate a still image, says "generate on brand" or "generate from reference", wants to link or import a folder of reference images, invokes /generate or /generate frf, or asks to update this skill ("/generate update") — even if they don't name a specific model, and even if they just describe a visual they want without saying "generate."
+description: Generate images, videos, storyboards, code visuals, and studio-grade Nano Banana prompts using Google's Gemini media and reasoning models (Nano Banana 2 Lite, Nano Banana 2.1, Nano Banana Pro, Gemini Omni 1.2 Flash, Gemini 4 Carbon, Gemini 4 Argon, Gemini 4 Neon, Gemini 4 Hydrogen) via the Gemini API. Use this whenever the user asks to generate, create, localize, or make an image or video, asks for a Nano Banana, Nano Banana Pro ("pro nano banana"), or "image nano banana" render, wants an optimized Nano Banana prompt ("/generate prompt" or "nano banana prompt"), wants a thumbnail, wants to convert a 2D sketch/floor plan/wireframe to 3D or high-fidelity media, wants to animate a still image, says "generate on brand" or "generate from reference", wants to link or import a folder of reference images, or invokes /generate or /generate frf — even if they don't name a specific model, and even if they just describe a visual they want without saying "generate."
 ---
 
 # /generate
@@ -110,47 +110,20 @@ See [`references/prompt-engineering.md`](references/prompt-engineering.md) for t
 ## Supported Environments & Agents
 
 This skill works across multiple AI agents and CLI tools:
-- **Antigravity**: Supports direct Python API execution with `GEMINI_API_KEY` or native `generate_image` tool fallback for instant zero-key image previews.
-- **Antigravity CLI**: Invoke via the `agy` binary (e.g. `agy generate`). Migrating from the retired Gemini CLI? Import your existing config/extensions with `agy plugin import gemini`.
-- **Claude Code**: Skills load from `~/.claude/skills/<name>/` (global) or `.claude/skills/<name>/` (project-local, checked in every parent directory up to the repo root) — never from `.agents/skills`, which is a different tool's path even though Claude Code's skill format follows the same open standard. The slash command Claude Code registers is the **install folder's name**, not this file's `name:` frontmatter (which is only a display label) — that's why both the install steps below and the `skills` CLI name the folder `generate`; renaming it renames the command too. Sub-commands like `frf` or `update` aren't separately registered, so always type them as arguments to `/generate` (`/generate frf <set> …`, `/generate update`) or as plain language; a bare `/frf` returns "Unknown command." Editing or adding skills inside an already-loaded `skills/` directory takes effect immediately, mid-session — a restart is only needed the first time that top-level `skills/` directory itself is created.
-- **Cursor, Codex, OpenCode**: Compatible with any agent reading standard `SKILL.md` definitions in their own skills directory convention.
-
-## Installation
-
-Install using the skills CLI:
-
-```bash
-npx skills add AntonioCardenas/generate-nanobanana
-```
-
-Or clone the repo elsewhere and copy the skill folder into your agent's skills directory (the skill lives in `plugins/nanobanana-skill/skills/generate/`, not at the repo root):
-
-```bash
-git clone https://github.com/AntonioCardenas/generate-nanobanana ~/tools/nanobanana-skill
-cp -R ~/tools/nanobanana-skill/plugins/nanobanana-skill/skills/generate ~/.claude/skills/generate
-```
-
-## Updating
-
-"/generate update" — or any ask to update this skill — refreshes the installed copy in place:
-
-1. **Find the install** — the folder this `SKILL.md` was loaded from.
-2. **Refresh it** — re-run `npx skills add AntonioCardenas/generate-nanobanana`, which re-resolves to the latest and overwrites the install; if that's unavailable, clone the repo to a temp folder and copy `SKILL.md`, `models/`, and `references/` from its `plugins/nanobanana-skill/skills/generate/` over the installed files. Don't `git pull` an install folder that is a full clone of the repo: the skill moved into `plugins/nanobanana-skill/skills/generate/`, so the pull would leave no `SKILL.md` at the folder's top — reinstall it as above instead.
-3. **Report what changed** — summarize the recent commit titles or the diff of `SKILL.md`, `models/`, and `references/`, so the user knows what they just got.
-4. **Restart to load it** — the running session keeps the old version; tell the user to restart, same as after a fresh install.
-
-An update touches only the skill's own files. Never touch the workspace's `generations/` folder, reference sets, or `sets.json` — that's the user's data, not the skill's.
+- **Claude Code & Claude Directory**: Runs as the `generate` plugin skill (`/generate`). Sub-commands like `frf`, `prompt`, `localize`, `2d-to-3d`, and `sketch` are passed as arguments to `/generate` (`/generate frf <set> …`, `/generate prompt …`) or requested in plain language; a bare `/frf` returns "Unknown command." Updates are managed by the host plugin/skill manager — never download or overwrite skill files from inside a session, and never modify the workspace's `generations/` folder or `sets.json` outside user requests.
+- **Antigravity**: Supports direct Python SDK execution with `GEMINI_API_KEY` or native `generate_image` tool fallback for instant zero-key image previews.
+- **Cursor, Codex, OpenCode**: Compatible with any agent reading standard `SKILL.md` definitions in its skills directory convention.
 
 ## Authentication
 
 Calls use a Google AI Studio key in the `GEMINI_API_KEY` environment variable. Check for it in this order:
 
-1. **Already exported** — if the shell environment already has `GEMINI_API_KEY`, use it as-is.
-2. **A `.env` file at the workspace root** — not the skill's own install folder, the root of the project being generated into. If the user has already set one up (`GEMINI_API_KEY=...` in it) and it's not yet exported, load it before the Python call — e.g. `set -a; source .env; set +a` — so the `google-genai` SDK's `genai.Client()` can pick it up from the environment.
-3. **Neither exists** — stop and ask the user to set it up themselves: either `export GEMINI_API_KEY=your_key_here` (add it to their shell profile to survive new sessions), or a `.env` file at the workspace root with `GEMINI_API_KEY=your_key_here`. Setting up the key — including any `.env` file, `.env.example` template, or `.gitignore` entry — is the user's own responsibility; this skill only ever reads `GEMINI_API_KEY` once it's there, and never creates or edits those files itself.
-- In **Antigravity**: If `GEMINI_API_KEY` is not present, you can seamlessly fall back to Antigravity's built-in `generate_image` tool for instant generation.
+1. **Already in the environment** — if `os.environ` already has `GEMINI_API_KEY`, `genai.Client()` picks it up automatically.
+2. **A `.env` file at the workspace root** — not the skill's own install folder, the root of the project being generated into. If the user has already created one containing `GEMINI_API_KEY=...` and it is not yet in `os.environ`, parse the `GEMINI_API_KEY` key-value line directly in Python (never execute `.env` through a shell) and pass it into the process environment for `genai.Client()`.
+3. **Neither exists** — stop and ask the user to configure `GEMINI_API_KEY` in their environment or workspace `.env` file themselves. Setting up the key — including any `.env` file, `.env.example` template, or `.gitignore` entry — is the user's own responsibility; this skill only ever reads `GEMINI_API_KEY` once present, and never creates or edits those files itself.
+- In **Antigravity**: If `GEMINI_API_KEY` is not present, fall back to Antigravity's built-in `generate_image` tool for instant image generation.
 
-The recipes in `models/` call the `google-genai` Python SDK directly. In agents that run this through a shell rather than a native Python tool (Claude Code, Codex, OpenCode, Cursor), check it's importable before the first call (`python3 -c "import google.genai"`). If it's missing, tell the user you're about to install Google's official `google-genai` package from PyPI, then run `pip install google-genai` — never silently, and never any other package on this skill's own initiative.
+The recipes in `models/` use Google's official `google-genai` Python SDK (`from google import genai`). If importing `google.genai` raises `ModuleNotFoundError`, stop and ask the user to install `google-genai` from PyPI in their active Python environment before proceeding — never run package launchers or install packages automatically.
 
 ## Output
 
@@ -203,6 +176,6 @@ This is the skill's full capability footprint — never expand it on your own in
 - **Network** — HTTPS calls to Google's `generativelanguage.googleapis.com` only, per the recipes in `models/`. No other endpoint, ever.
 - **Secrets** — `GEMINI_API_KEY` is only ever read (from the environment or a workspace `.env` the user already set up — see Authentication), never written. Never log it, print it, or put it in a sidecar, a prompt, or a committed file. This skill never creates or edits `.env`, `.env.example`, or `.gitignore` — that setup is the user's own responsibility.
 - **File writes** — confined to the workspace: `generations/` and `generations/refs/` (including `sets.json`). Nothing outside the current project, and nothing related to key setup.
-- **Package installs** — the official `google-genai` PyPI package, and only when it's missing (see Authentication). No other package, and never silently.
+- **Package installs** — none performed automatically. This skill never runs package launchers or installs dependencies on its own; if the official `google-genai` PyPI package is missing from the user's Python environment, stop and ask the user to install it themselves.
 
-A skills marketplace's automated audit flagging this skill as medium risk is consistent with this list, not a sign of something hidden — a real API key, a real network call, and a conditional package install are exactly what a "call an external paid API" skill looks like to a scanner that can't see intent. If a change would add a new endpoint, a new install, or a write outside this list, treat that as a design decision for the user to approve, not something to do quietly.
+If a future change would add a new endpoint, a runtime package install, or a write outside `generations/`, treat that as a design decision for the user to approve rather than something to do quietly.
